@@ -12,7 +12,15 @@
     <!-- Devicon (Símbolos Oficiais das Linguagens e Bancos de Dados) -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/home.css">
+    <meta name="description" content="Caio Lopes (CL DEV) — desenvolvedor full-stack. Sites, sistemas, apps e bancos de dados, com projetos interativos que rodam no navegador.">
+    <meta property="og:title" content="CL DEV | Caio Lopes - Portfólio">
+    <meta property="og:description" content="Sites, sistemas, apps e bancos de dados. Veja projetos funcionando de verdade no navegador.">
+    <meta property="og:image" content="img/share.jpg">
     <script src="script.js" defer></script>
+    <script src="js/rotalab/engine.js" defer></script>
+    <script src="js/home.js" defer></script>
+    <script src="js/apps.js" defer></script>
     
     <title>CL DEV | Caio Lopes - Portfólio</title>
     <link rel="icon" type="image/x-icon" href="images/Logo_1.ico">
@@ -83,11 +91,11 @@
             <nav class="menu-desktop">
                 <ul>
                     <li><a href="#topo-do-site">Início</a></li>
-                    <li><a href="#linguagens">Linguagens & BD</a></li>
-                    <li><a href="#especialidades">Especialidades</a></li>
+                    <li><a href="#linguagens">Stack</a></li>
                     <li><a href="#sobre">Sobre</a></li>
                     <li><a href="#destaques">Destaques</a></li>
-                    <li><a href="#portfolio">Projetos & Apps</a></li>
+                    <li><a href="#laboratorio">Laboratório</a></li>
+                    <li><a href="#portfolio">Apps</a></li>
                 </ul>
             </nav>
 
@@ -108,11 +116,12 @@
                 <nav>
                     <ul>
                         <li><a href="#topo-do-site">Início</a></li>
-                        <li><a href="#linguagens">Linguagens & BD</a></li>
+                        <li><a href="#linguagens">Stack</a></li>
                         <li><a href="#especialidades">Especialidades</a></li>
                         <li><a href="#sobre">Sobre</a></li>
                         <li><a href="#destaques">Destaques</a></li>
-                        <li><a href="#portfolio">Projetos & Apps</a></li>
+                        <li><a href="#laboratorio">Laboratório</a></li>
+                        <li><a href="#portfolio">Apps</a></li>
                         <li><a href="#formulario">Contato</a></li>
                     </ul>
                 </nav>
@@ -124,13 +133,15 @@
     <main>
         <!-- TOPO DO SITE / HERO -->
         <section class="topo-do-site" id="topo-do-site">
+            <canvas id="hero-net" aria-hidden="true"></canvas>
             <div class="interface">
                 <div class="flex">
                     <div class="txt-topo-site">
                         <div class="badge-tech">
                             <span class="pulse-dot"></span> Full-Stack, Banco de Dados & Segurança
                         </div>
-                        <h1>TRANSFORMANDO CÓDIGO E DESIGN EM SOLUÇÕES INTELIGENTES<span>.</span></h1>
+                        <h1 data-split>TRANSFORMANDO CÓDIGO E DESIGN EM SOLUÇÕES INTELIGENTES<span>.</span></h1>
+                        <p class="hero-type" aria-live="polite"><span class="prompt">~/cl-dev $</span>construo <span data-type="sistemas web sob medida|apps com banco de dados|otimizadores de rota|planilhas que calculam sozinhas|integrações com ERP|ferramentas seguras"></span><i class="caret"></i></p>
                         <p>Desenvolvo softwares, aplicativos, sites e sistemas digitais completos, alinhando design moderno, bancos de dados estruturados e tecnologia avançada. Minha atuação abrange desde soluções web dinâmicas até aplicações personalizadas com foco em performance, segurança e experiência do usuário.</p>
 
                         <div class="btns-cta">
@@ -141,10 +152,17 @@
                                 Meu currículo <i class="bi bi-filetype-pdf"></i>
                             </a>
                         </div>
+
+                        <div class="hero-stats">
+                            <div><b><span data-count="8">0</span></b><span>projetos interativos no portfólio</span></div>
+                            <div><b><span data-count="12">0</span><em>+</em></b><span>tecnologias no dia a dia</span></div>
+                            <div><b><span data-count="0" data-from="9">0</span></b><span>bibliotecas no RotaLab e no CalcJS</span></div>
+                        </div>
                     </div>
 
                     <div class="img-topo-site">
-                        <div class="hero-visual-wrapper">
+                        <div class="hero-visual-wrapper" data-hero-tilt>
+                            <span class="hero-orbit" aria-hidden="true"></span>
                             <img src="images/fox_progr.png" alt="Imagem Topo do Site" onerror="this.src='https://placehold.co/450x450/111111/ffa500?text=CL+DEV'">
                             <div class="floating-card card-code">
                                 <i class="bi bi-database-fill-check"></i>
@@ -164,6 +182,7 @@
                     </div>
                 </div>
             </div>
+            <span class="scroll-cue" aria-hidden="true"></span>
         </section>
 
         <!-- LINGUAGENS, TECNOLOGIAS & BANCOS DE DADOS (COM CORES E SÍMBOLOS OFICIAIS) -->
@@ -173,6 +192,13 @@
                     <span class="subtitulo">STACK TECNOLÓGICA</span>
                     <h2 class="titulo">LINGUAGENS & <span>BANCOS DE DADOS.</span></h2>
                     <p class="section-desc">Domínio em tecnologias modernas de Front-end, Back-end e modelagem de Bancos de Dados relacionais (SQL) e não-relacionais (NoSQL).</p>
+                </div>
+
+                <div class="marquee" aria-hidden="true">
+                    <div class="marquee__track">
+                        <span><i class="bi bi-braces"></i>JavaScript</span><span><i class="bi bi-filetype-tsx"></i>TypeScript</span><span><i class="bi bi-diagram-3"></i>React</span><span><i class="bi bi-hdd-network"></i>Node.js</span><span><i class="bi bi-filetype-php"></i>PHP</span><span><i class="bi bi-filetype-py"></i>Python</span><span><i class="bi bi-database"></i>PostgreSQL</span><span><i class="bi bi-database-fill"></i>MySQL</span><span><i class="bi bi-database-gear"></i>SQLite / WASM</span><span><i class="bi bi-shield-lock"></i>Web Crypto</span><span><i class="bi bi-bezier2"></i>Canvas 2D</span><span><i class="bi bi-cloud-check"></i>Vercel</span><span><i class="bi bi-git"></i>Git</span>
+                        <span><i class="bi bi-braces"></i>JavaScript</span><span><i class="bi bi-filetype-tsx"></i>TypeScript</span><span><i class="bi bi-diagram-3"></i>React</span><span><i class="bi bi-hdd-network"></i>Node.js</span><span><i class="bi bi-filetype-php"></i>PHP</span><span><i class="bi bi-filetype-py"></i>Python</span><span><i class="bi bi-database"></i>PostgreSQL</span><span><i class="bi bi-database-fill"></i>MySQL</span><span><i class="bi bi-database-gear"></i>SQLite / WASM</span><span><i class="bi bi-shield-lock"></i>Web Crypto</span><span><i class="bi bi-bezier2"></i>Canvas 2D</span><span><i class="bi bi-cloud-check"></i>Vercel</span><span><i class="bi bi-git"></i>Git</span>
+                    </div>
                 </div>
 
                 <div class="tech-grid">
@@ -509,13 +535,82 @@
             </div>
         </section>
 
-        <!-- PORTFÓLIO COM TELAS INTERATIVAS DE APPS -->
+        <!-- LABORATÓRIO: PROJETOS COMPLEXOS RODANDO NO NAVEGADOR -->
+        <section class="laboratorio" id="laboratorio">
+            <div class="interface">
+                <div class="section-header">
+                    <span class="subtitulo">LABORATÓRIO</span>
+                    <h2 class="titulo">PROJETOS QUE <span>RODAM DE VERDADE.</span></h2>
+                    <p class="section-desc">Nada de print: cada projeto abaixo é software funcionando no seu navegador, escrito do zero. Algoritmos de otimização, um compilador de fórmulas, criptografia real e um banco de dados SQL completo.</p>
+                </div>
+
+                <div class="lab-grid-home">
+                    <a class="lab-card" href="projetos/rotas.html" data-tilt>
+                        <div class="lab-card__screen">
+                            <span class="lab-card__chip"><i></i> otimizando ao vivo</span>
+                            <canvas data-preview="rotas" aria-hidden="true"></canvas>
+                        </div>
+                        <div class="lab-card__body">
+                            <span class="n">01 · algoritmos</span>
+                            <h3>RotaLab — otimizador de rotas</h3>
+                            <p>Distribui entregas entre vários caminhões respeitando a carga de cada um, e melhora as rotas passo a passo com Clarke &amp; Wright, 2-opt e trocas entre rotas. Clique no mapa para criar paradas.</p>
+                            <div class="lab-card__tags"><span>CVRP</span><span>Heurísticas</span><span>Canvas</span><span>0 dependências</span></div>
+                            <span class="lab-card__go">Abrir o otimizador <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a class="lab-card" href="projetos/planilha.html" data-tilt>
+                        <div class="lab-card__screen">
+                            <span class="lab-card__chip"><i></i> recálculo incremental</span>
+                            <div class="pv-sheet" data-preview="planilha" aria-hidden="true"></div>
+                        </div>
+                        <div class="lab-card__body">
+                            <span class="n">02 · compiladores</span>
+                            <h3>CalcJS — motor de planilha</h3>
+                            <p>Fórmulas viram árvore sintática, cada célula conhece seus dependentes e só o necessário é recalculado. Detecta ciclos, desfaz, copia ajustando referências e exporta CSV.</p>
+                            <div class="lab-card__tags"><span>Parser Pratt</span><span>Grafo</span><span>Tarjan</span><span>PROCV · SOMASE</span></div>
+                            <span class="lab-card__go">Abrir a planilha <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a class="lab-card" href="projetos/cripto.html" data-tilt>
+                        <div class="lab-card__screen">
+                            <span class="lab-card__chip"><i></i> AES-256-GCM</span>
+                            <canvas data-preview="cripto" aria-hidden="true"></canvas>
+                        </div>
+                        <div class="lab-card__body">
+                            <span class="n">03 · segurança</span>
+                            <h3>CriptoLab — criptografia no navegador</h3>
+                            <p>Cofre com AES-256 e PBKDF2, troca de chaves ECDH entre Alice e Bob com a Eve espionando, efeito avalanche em hashes, JWT assinado e um analisador de senhas que pensa como atacante.</p>
+                            <div class="lab-card__tags"><span>Web Crypto</span><span>ECDH</span><span>HMAC</span><span>Entropia</span></div>
+                            <span class="lab-card__go">Abrir o CriptoLab <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+
+                    <a class="lab-card" href="projetos/devfood-banco.html" data-tilt>
+                        <div class="lab-card__screen">
+                            <span class="lab-card__chip"><i></i> SQLite em WebAssembly</span>
+                            <div class="pv-db" data-preview="banco" aria-hidden="true"><pre></pre><table><tbody></tbody></table></div>
+                        </div>
+                        <div class="lab-card__body">
+                            <span class="n">04 · banco de dados</span>
+                            <h3>DevFood DB — banco de dados completo</h3>
+                            <p>Modelagem de um delivery com 14 tabelas, triggers, views e consultas analíticas. Monte o banco migração por migração e rode SQL de verdade.</p>
+                            <div class="lab-card__tags"><span>SQL</span><span>Triggers</span><span>CTE recursiva</span><span>Window functions</span></div>
+                            <span class="lab-card__go">Explorar o banco <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPS FUNCIONANDO DENTRO DOS CELULARES -->
         <section class="portfolio" id="portfolio">
             <div class="interface">
                 <div class="section-header">
                     <span class="subtitulo">EXPERIÊNCIA INTERATIVA</span>
-                    <h2 class="titulo">PROJETOS & <span>TELAS DE APPS.</span></h2>
-                    <p class="section-desc">Interaja com as telas abaixo: clique nas abas inferiores de cada smartphone para navegar pelas diferentes telas das aplicações.</p>
+                    <h2 class="titulo">APPS QUE <span>FUNCIONAM.</span></h2>
+                    <p class="section-desc">Os quatro celulares abaixo rodam apps de verdade: faça um Pix com validação de chave, monte um pedido e acompanhe o entregador no mapa, estacione numa vaga livre e rode um benchmark real de banco de dados.</p>
                 </div>
 
                 <!-- Filtros de categoria -->
@@ -529,444 +624,232 @@
 
                 <div class="projects-grid">
 
-                    <!-- PROJETO 1: FINTECH / BANCO DIGITAL -->
-                    <article class="project-card" data-category="fintech">
+                    <!-- PROJETO 1: FINPAY -->
+                    <article class="project-card" data-category="fintech" data-app="finpay">
                         <div class="phone-mockup">
                             <div class="phone-notch"></div>
-                            <div class="phone-statusbar">
-                                <span>09:41</span>
-                                <div class="status-icons">
-                                    <i class="bi bi-reception-4"></i>
-                                    <i class="bi bi-wifi"></i>
-                                    <i class="bi bi-battery-full"></i>
-                                </div>
-                            </div>
-
+                            <div class="phone-statusbar"><span data-clock>09:41</span><div class="status-icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></div></div>
                             <div class="app-screens">
-                                <!-- Tela 1: Carteira & Cartão -->
+                                <!-- Carteira -->
                                 <div class="app-screen active" data-screen="1">
                                     <div class="app-top-bar">
-                                        <div>
-                                            <small>Olá, Caio</small>
-                                            <strong>FinPay Black</strong>
-                                        </div>
-                                        <i class="bi bi-bell"></i>
+                                        <div><small>Olá, Caio</small><strong>FinPay Black</strong></div>
+                                        <i class="bi bi-bell" data-fp-bell></i>
                                     </div>
-                                    <div class="fintech-balance">
-                                        <span>Saldo disponível</span>
-                                        <h4>R$ 14.850,90</h4>
+                                    <div class="fp-balance">
+                                        <div><span>Saldo disponível</span><h4 data-fp-balance>R$ 14.850,90</h4></div>
+                                        <button class="fp-eye" type="button" data-fp-eye aria-label="Mostrar ou esconder saldo"><i class="bi bi-eye"></i></button>
                                     </div>
-                                    <div class="credit-card-ui">
-                                        <div class="cc-top">
-                                            <span>FINPAY PLATINUM</span>
-                                            <i class="bi bi-wifi"></i>
-                                        </div>
-                                        <div class="cc-number">•••• •••• •••• 4829</div>
-                                        <div class="cc-bottom">
-                                            <span>CAIO G LOPES</span>
-                                            <span>08/29</span>
-                                        </div>
-                                    </div>
-                                    <div class="app-quick-actions">
-                                        <div><i class="bi bi-qr-code-scan"></i><span>Pix</span></div>
-                                        <div><i class="bi bi-upc-scan"></i><span>Pagar</span></div>
-                                        <div><i class="bi bi-graph-up-arrow"></i><span>Investir</span></div>
-                                        <div><i class="bi bi-shield-lock"></i><span>Cartão</span></div>
-                                    </div>
-                                </div>
-
-                                <!-- Tela 2: Analytics de Gastos -->
-                                <div class="app-screen" data-screen="2">
-                                    <div class="app-top-bar">
-                                        <strong>Análise de Fatura</strong>
-                                        <span class="tag-pill">Outubro</span>
-                                    </div>
-                                    <div class="chart-bars">
-                                        <div class="bar-col"><div class="bar" style="height: 45%"></div><span>Mai</span></div>
-                                        <div class="bar-col"><div class="bar" style="height: 65%"></div><span>Jun</span></div>
-                                        <div class="bar-col"><div class="bar" style="height: 50%"></div><span>Jul</span></div>
-                                        <div class="bar-col"><div class="bar" style="height: 85%"></div><span>Ago</span></div>
-                                        <div class="bar-col"><div class="bar active" style="height: 70%"></div><span>Set</span></div>
-                                    </div>
-                                    <div class="tx-list">
-                                        <div class="tx-item">
-                                            <i class="bi bi-cloud-check"></i>
-                                            <div><strong>Google Cloud</strong><small>Assinatura</small></div>
-                                            <span>-R$ 142,00</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-bag-check"></i>
-                                            <div><strong>Mercado Livre</strong><small>Compra Pix</small></div>
-                                            <span>-R$ 219,90</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-arrow-down-left-circle"></i>
-                                            <div><strong>Transferência Recebida</strong><small>Projeto Dev</small></div>
-                                            <span class="positive">+R$ 3.500,00</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Tela 3: Área Pix -->
-                                <div class="app-screen" data-screen="3">
-                                    <div class="app-top-bar">
-                                        <strong>Transferência Pix</strong>
-                                        <i class="bi bi-shield-check"></i>
-                                    </div>
-                                    <div class="pix-box">
-                                        <small>Valor da transferência</small>
-                                        <h3>R$ 450,00</h3>
-                                        <div class="pix-key-input">Chave: CNPJ / E-mail / Celular</div>
-                                        <div class="pix-dest">
-                                            <i class="bi bi-check-circle-fill"></i>
-                                            <div>
-                                                <strong>Pagamento Instantâneo</strong>
-                                                <small>Taxa R$ 0,00 • Criptografado</small>
+                                    <div class="fp-card" data-fp-card title="Clique para virar o cartão">
+                                        <div class="fp-card__in">
+                                            <div class="fp-face">
+                                                <div class="row"><span>FINPAY PLATINUM</span><i class="bi bi-wifi" style="transform:rotate(90deg)"></i></div>
+                                                <div class="num">•••• •••• •••• 4829</div>
+                                                <div class="row"><span>CAIO G LOPES</span><span>08/29</span></div>
                                             </div>
+                                            <div class="fp-face back"><div class="strip"></div><span class="cvv">CVV 7•3</span><div class="row"><span>Cartão virtual</span><span>dinâmico</span></div></div>
                                         </div>
-                                        <div class="fake-app-btn">Confirmar Envio Pix</div>
+                                        <div class="fp-lock"><i class="bi bi-lock-fill"></i></div>
+                                    </div>
+                                    <div class="fp-actions">
+                                        <button type="button" data-fp-go="3" data-fp-mode="send"><i class="bi bi-qr-code-scan"></i>Pix</button>
+                                        <button type="button" data-fp-go="3" data-fp-mode="receive"><i class="bi bi-box-arrow-in-down"></i>Receber</button>
+                                        <button type="button" data-fp-go="2"><i class="bi bi-graph-up-arrow"></i>Gastos</button>
+                                        <button type="button" data-fp-lock><i class="bi bi-shield-lock"></i><span>Bloquear</span></button>
+                                    </div>
+                                    <div class="fp-tx" data-fp-recent></div>
+                                </div>
+                                <!-- Gastos -->
+                                <div class="app-screen" data-screen="2">
+                                    <div class="app-top-bar"><strong>Gastos do mês</strong><span class="tag-pill" data-fp-month>Novembro</span></div>
+                                    <div class="fp-donut"><canvas data-fp-donut width="224" height="224"></canvas><div class="fp-legend" data-fp-legend></div></div>
+                                    <div class="tx-list" data-fp-all></div>
+                                </div>
+                                <!-- Pix -->
+                                <div class="app-screen" data-screen="3">
+                                    <div class="app-top-bar"><strong>Área Pix</strong><i class="bi bi-shield-check"></i></div>
+                                    <div class="app-seg" data-fp-seg><button type="button" class="on" data-mode="send">Enviar</button><button type="button" data-mode="receive">Receber</button></div>
+                                    <div data-fp-send style="display:flex;flex-direction:column;gap:9px;flex:1">
+                                        <div class="app-label">Valor</div>
+                                        <input class="fp-amount" data-fp-amount inputmode="numeric" value="R$ 0,00" aria-label="Valor do Pix">
+                                        <div class="app-label">Chave Pix <span class="fp-keytype" data-fp-keytype>—</span></div>
+                                        <input class="app-input" data-fp-key placeholder="CPF, CNPJ, e-mail, celular ou aleatória" autocomplete="off">
+                                        <p class="app-hint" data-fp-keyhint>Teste um CPF válido como 529.982.247-25</p>
+                                        <input class="app-input" data-fp-desc placeholder="Descrição (opcional)" maxlength="40" autocomplete="off">
+                                        <button class="app-btn" type="button" data-fp-review disabled>Revisar Pix</button>
+                                    </div>
+                                    <div data-fp-receive style="display:none;flex-direction:column;gap:9px;flex:1">
+                                        <div class="app-label">Valor a receber</div>
+                                        <input class="fp-amount" data-fp-ramount inputmode="numeric" value="R$ 150,00" aria-label="Valor a receber">
+                                        <div class="app-label">Pix copia e cola <b>BR Code + CRC16</b></div>
+                                        <div class="fp-brcode" data-fp-brcode></div>
+                                        <button class="app-btn ghost sm" type="button" data-fp-copy><i class="bi bi-copy"></i> Copiar código</button>
+                                        <button class="app-btn green" type="button" data-fp-simulate>Simular pagamento recebido</button>
                                     </div>
                                 </div>
                             </div>
-
                             <div class="phone-tabbar">
                                 <button class="screen-btn active" data-target="1"><i class="bi bi-wallet2"></i><span>Carteira</span></button>
                                 <button class="screen-btn" data-target="2"><i class="bi bi-bar-chart-line"></i><span>Gastos</span></button>
                                 <button class="screen-btn" data-target="3"><i class="bi bi-lightning-charge"></i><span>Pix</span></button>
                             </div>
                         </div>
-
                         <div class="project-info">
-                            <div class="project-tags">
-                                <span>Fintech UI</span>
-                                <span>PostgreSQL</span>
-                                <span>API Pix</span>
-                            </div>
+                            <span class="live-badge"><i></i> funcionando</span>
+                            <div class="project-tags"><span>Fintech UI</span><span>Validação de CPF/CNPJ</span><span>BR Code Pix</span></div>
                             <h3>FinPay — App de Crédito & Banco Digital</h3>
-                            <p>Aplicação financeira com gestão de cartão virtual, banco de dados transacional seguro e fluxo completo de pagamentos instantâneos.</p>
+                            <p>Carteira com saldo, cartão virtual que vira e bloqueia, gastos por categoria e Pix completo.</p>
+                            <ul class="how">
+                                <li><i class="bi bi-check2"></i> Detecta o tipo da chave e confere os dígitos do CPF/CNPJ</li>
+                                <li><i class="bi bi-check2"></i> Limite noturno do Pix e confirmação segurando o botão</li>
+                                <li><i class="bi bi-check2"></i> Gera o "copia e cola" no padrão EMV do Banco Central</li>
+                            </ul>
                         </div>
                     </article>
 
-                    <!-- PROJETO 2: DELIVERY / PIZZARIA APP -->
-                    <article class="project-card" data-category="delivery">
+                    <!-- PROJETO 2: DEVFOOD -->
+                    <article class="project-card" data-category="delivery" data-app="devfood">
                         <div class="phone-mockup">
                             <div class="phone-notch"></div>
-                            <div class="phone-statusbar">
-                                <span>19:30</span>
-                                <div class="status-icons">
-                                    <i class="bi bi-reception-4"></i>
-                                    <i class="bi bi-wifi"></i>
-                                    <i class="bi bi-battery-full"></i>
-                                </div>
-                            </div>
-
+                            <div class="phone-statusbar"><span data-clock>19:30</span><div class="status-icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></div></div>
                             <div class="app-screens">
-                                <!-- Tela 1: Cardápio -->
                                 <div class="app-screen active" data-screen="1">
                                     <div class="app-top-bar">
-                                        <div>
-                                            <small><i class="bi bi-geo-alt-fill"></i> Entrega em 25 min</small>
-                                            <strong>Forno & Código Pizza</strong>
-                                        </div>
+                                        <div><small><i class="bi bi-geo-alt-fill"></i> Entrega em 25 min · 3,2 km</small><strong>Forno &amp; Código Pizza</strong></div>
                                         <i class="bi bi-bag-heart"></i>
                                     </div>
-                                    <div class="food-promo-banner">
-                                        <div>
-                                            <span class="promo-badge">PROMO 20% OFF</span>
-                                            <h5>Pizza Artesanal Pepperoni</h5>
-                                            <small>Massa de fermentação natural</small>
-                                        </div>
-                                        <i class="bi bi-fire"></i>
-                                    </div>
-                                    <div class="food-list">
-                                        <div class="food-item">
-                                            <div class="food-icon"><i class="bi bi-disc"></i></div>
-                                            <div class="food-details">
-                                                <strong>Supreme Trufada (G)</strong>
-                                                <small>★ 4.9 • Mussarela, pepperoni</small>
-                                                <span class="price">R$ 68,90</span>
-                                            </div>
-                                            <div class="add-btn">+</div>
-                                        </div>
-                                        <div class="food-item">
-                                            <div class="food-icon"><i class="bi bi-disc"></i></div>
-                                            <div class="food-details">
-                                                <strong>Quatro Queijos Especial</strong>
-                                                <small>★ 4.8 • Gorgonzola e parmesão</small>
-                                                <span class="price">R$ 62,00</span>
-                                            </div>
-                                            <div class="add-btn">+</div>
-                                        </div>
-                                    </div>
+                                    <div class="df-chips" data-df-cats><button type="button" class="on" data-cat="pizza">Pizzas</button><button type="button" data-cat="bebida">Bebidas</button><button type="button" data-cat="doce">Sobremesas</button></div>
+                                    <div class="food-list" data-df-menu></div>
                                 </div>
-
-                                <!-- Tela 2: Carrinho -->
                                 <div class="app-screen" data-screen="2">
-                                    <div class="app-top-bar">
-                                        <strong>Seu Pedido</strong>
-                                        <span class="tag-pill">2 itens</span>
-                                    </div>
-                                    <div class="cart-summary">
-                                        <div class="cart-row">
-                                            <span>1x Pizza Supreme (G)</span>
-                                            <strong>R$ 68,90</strong>
-                                        </div>
-                                        <div class="cart-row">
-                                            <span>1x Borda Recheada</span>
-                                            <strong>R$ 12,00</strong>
-                                        </div>
-                                        <div class="cart-row discount">
-                                            <span>Cupom DEV10</span>
-                                            <strong>-R$ 8,00</strong>
-                                        </div>
-                                        <div class="cart-row total">
-                                            <span>Total com Entrega</span>
-                                            <strong>R$ 72,90</strong>
-                                        </div>
-                                    </div>
-                                    <div class="fake-app-btn">Finalizar Pedido</div>
+                                    <div class="app-top-bar"><strong>Seu pedido</strong><span class="tag-pill" data-df-count>0 itens</span></div>
+                                    <div data-df-cart></div>
                                 </div>
-
-                                <!-- Tela 3: Rastreamento -->
                                 <div class="app-screen" data-screen="3">
-                                    <div class="app-top-bar">
-                                        <strong>Pedido #4092</strong>
-                                        <span class="tag-pill">Em rota</span>
-                                    </div>
-                                    <div class="delivery-tracker">
-                                        <div class="track-step done">
-                                            <i class="bi bi-check-circle-fill"></i>
-                                            <div><strong>Pedido Confirmado</strong><small>19:32 • Pagamento aprovado</small></div>
-                                        </div>
-                                        <div class="track-step done">
-                                            <i class="bi bi-fire"></i>
-                                            <div><strong>Forno a Lenha</strong><small>19:40 • Preparo concluído</small></div>
-                                        </div>
-                                        <div class="track-step current">
-                                            <i class="bi bi-scooter"></i>
-                                            <div><strong>Saiu para Entrega</strong><small>Chega em 6 minutos</small></div>
-                                        </div>
-                                    </div>
+                                    <div class="app-top-bar"><strong data-df-order>Rastreio</strong><span class="tag-pill" data-df-status>—</span></div>
+                                    <div data-df-track style="display:flex;flex-direction:column;gap:9px;flex:1"></div>
                                 </div>
                             </div>
-
                             <div class="phone-tabbar">
                                 <button class="screen-btn active" data-target="1"><i class="bi bi-grid"></i><span>Cardápio</span></button>
-                                <button class="screen-btn" data-target="2"><i class="bi bi-cart3"></i><span>Carrinho</span></button>
+                                <button class="screen-btn" data-target="2"><i class="bi bi-cart3"></i><span>Carrinho</span><b class="badge" data-df-badge hidden>0</b></button>
                                 <button class="screen-btn" data-target="3"><i class="bi bi-geo-alt"></i><span>Rastreio</span></button>
                             </div>
                         </div>
-
                         <div class="project-info">
-                            <div class="project-tags">
-                                <span>Mobile Commerce</span>
-                                <span>SQL</span>
-                                <span>Node.js</span>
-                            </div>
+                            <span class="live-badge"><i></i> funcionando</span>
+                            <div class="project-tags"><span>Mobile Commerce</span><span>A* pathfinding</span><span>SQL</span></div>
                             <h3>DevFood — App de Delivery & Pizzaria</h3>
-                            <p>Plataforma completa de pedidos online com cardápio dinâmico integrado a banco de dados, cálculo de cupons e rastreio de entrega em tempo real.</p>
+                            <p>Cardápio, carrinho com cupons de verdade e rastreio do entregador num mapa calculado na hora.</p>
+                            <ul class="how">
+                                <li><i class="bi bi-check2"></i> Cupons <b>DEV10</b>, <b>FRETEGRATIS</b> e <b>PIZZA2</b> com regras próprias</li>
+                                <li><i class="bi bi-check2"></i> Rota do entregador pelo algoritmo A* desviando dos quarteirões</li>
+                            </ul>
                             <a class="project-link" href="projetos/devfood-banco.html"><i class="bi bi-database-fill"></i> Ver o banco de dados deste app</a>
                         </div>
                     </article>
 
-                    <!-- PROJETO 3: ESTACIONAMENTO ROTATIVO APP -->
-                    <article class="project-card" data-category="mobility">
+                    <!-- PROJETO 3: PARKSMART -->
+                    <article class="project-card" data-category="mobility" data-app="parksmart">
                         <div class="phone-mockup">
                             <div class="phone-notch"></div>
-                            <div class="phone-statusbar">
-                                <span>14:15</span>
-                                <div class="status-icons">
-                                    <i class="bi bi-reception-4"></i>
-                                    <i class="bi bi-wifi"></i>
-                                    <i class="bi bi-battery-full"></i>
-                                </div>
-                            </div>
-
+                            <div class="phone-statusbar"><span data-clock>14:15</span><div class="status-icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></div></div>
                             <div class="app-screens">
-                                <!-- Tela 1: Mapa de Vagas -->
                                 <div class="app-screen active" data-screen="1">
                                     <div class="app-top-bar">
-                                        <div>
-                                            <small>Zona Azul Digital</small>
-                                            <strong>ParkSmart Rotativo</strong>
-                                        </div>
+                                        <div><small>Zona Azul Digital · Setor Centro</small><strong>ParkSmart Rotativo</strong></div>
                                         <i class="bi bi-car-front-fill"></i>
                                     </div>
-                                    <div class="parking-grid">
-                                        <div class="park-spot free"><span>A-01</span><small>Livre</small></div>
-                                        <div class="park-spot busy"><span>A-02</span><small>Ocupado</small></div>
-                                        <div class="park-spot free"><span>A-03</span><small>Livre</small></div>
-                                        <div class="park-spot free"><span>B-01</span><small>Livre</small></div>
-                                    </div>
-                                    <div class="vehicle-card">
-                                        <i class="bi bi-car-front"></i>
-                                        <div>
-                                            <strong>Placa: BRA-2E26</strong>
-                                            <small>Setor Centro • R$ 3,50/hora</small>
-                                        </div>
-                                    </div>
-                                    <div class="fake-app-btn">Ativar Ticket Digital</div>
+                                    <div class="pk-free"><span>Vagas ao vivo</span><span><b data-pk-free>0</b> livres de 12</span></div>
+                                    <div class="pk-grid" data-pk-grid></div>
+                                    <div class="app-label">Placa <b data-pk-plate-ok></b></div>
+                                    <input class="app-input" data-pk-plate value="BRA2E26" maxlength="8" autocomplete="off" aria-label="Placa do veículo">
+                                    <div class="app-label">Tempo</div>
+                                    <div class="pk-durs" data-pk-durs><button type="button" data-min="30">30min</button><button type="button" data-min="60" class="on">1h</button><button type="button" data-min="120">2h</button><button type="button" data-min="240">4h</button><button type="button" data-min="720">Diária</button></div>
+                                    <button class="app-btn" type="button" data-pk-go disabled>Escolha uma vaga livre</button>
                                 </div>
-
-                                <!-- Tela 2: Cronômetro Ativo -->
                                 <div class="app-screen" data-screen="2">
-                                    <div class="app-top-bar">
-                                        <strong>Ticket Ativo</strong>
-                                        <span class="tag-pill">Vaga A-01</span>
-                                    </div>
-                                    <div class="timer-circle">
-                                        <small>Tempo Restante</small>
-                                        <h3>01:42:18</h3>
-                                        <span>Expira às 16:00</span>
-                                    </div>
-                                    <div class="fake-app-btn">+ Renovar 1 Hora</div>
+                                    <div class="app-top-bar"><strong>Ticket ativo</strong><span class="tag-pill" data-pk-spot>—</span></div>
+                                    <div data-pk-ticket style="display:flex;flex-direction:column;gap:9px;flex:1"></div>
                                 </div>
-
-                                <!-- Tela 3: Créditos e Planos -->
                                 <div class="app-screen" data-screen="3">
-                                    <div class="app-top-bar">
-                                        <strong>Tarifas & Créditos</strong>
-                                        <i class="bi bi-credit-card"></i>
-                                    </div>
+                                    <div class="app-top-bar"><strong>Tarifas & histórico</strong><i class="bi bi-receipt"></i></div>
+                                    <div class="app-label">Ocupação nos últimos minutos</div>
+                                    <canvas class="pk-spark" data-pk-spark width="512" height="108"></canvas>
                                     <div class="tx-list">
-                                        <div class="tx-item">
-                                            <i class="bi bi-clock-history"></i>
-                                            <div><strong>1 Hora Rotativo</strong><small>Comercial Centro</small></div>
-                                            <span>R$ 3,50</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-calendar-check"></i>
-                                            <div><strong>Diária Completa</strong><small>Estacionamento Livre</small></div>
-                                            <span>R$ 18,00</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-award"></i>
-                                            <div><strong>Plano Mensalista</strong><small>Reserva garantida</small></div>
-                                            <span>R$ 180,00</span>
-                                        </div>
+                                        <div class="tx-item"><i class="bi bi-clock-history"></i><div><strong>Primeira hora</strong><small>depois R$ 2,50 por hora</small></div><span>R$ 3,50</span></div>
+                                        <div class="tx-item"><i class="bi bi-calendar-check"></i><div><strong>Teto diário</strong><small>nunca passa disso</small></div><span>R$ 18,00</span></div>
                                     </div>
+                                    <div class="app-label">Seus tickets <b data-pk-spent>R$ 0,00</b></div>
+                                    <div class="tx-list" data-pk-hist></div>
                                 </div>
                             </div>
-
                             <div class="phone-tabbar">
                                 <button class="screen-btn active" data-target="1"><i class="bi bi-p-square"></i><span>Vagas</span></button>
-                                <button class="screen-btn" data-target="2"><i class="bi bi-stopwatch"></i><span>Tempo</span></button>
+                                <button class="screen-btn" data-target="2"><i class="bi bi-stopwatch"></i><span>Tempo</span><b class="badge" data-pk-badge hidden>1</b></button>
                                 <button class="screen-btn" data-target="3"><i class="bi bi-receipt"></i><span>Planos</span></button>
                             </div>
                         </div>
-
                         <div class="project-info">
-                            <div class="project-tags">
-                                <span>Sistema Web & App</span>
-                                <span>MySQL</span>
-                                <span>Mobilidade</span>
-                            </div>
+                            <span class="live-badge"><i></i> funcionando</span>
+                            <div class="project-tags"><span>Sistema Web & App</span><span>Tempo real</span><span>MySQL</span></div>
                             <h3>ParkSmart — Sistema de Estacionamento Rotativo</h3>
-                            <p>Solução prática para gestão de vagas em tempo real, ativação de tickets digitais, contagem regressiva e banco de dados de reservas e tarifas.</p>
+                            <p>Vagas mudando ao vivo, validação de placa Mercosul, cálculo de tarifa com teto diário e contagem regressiva.</p>
+                            <ul class="how">
+                                <li><i class="bi bi-check2"></i> Carros entram e saem sozinhos enquanto você escolhe</li>
+                                <li><i class="bi bi-check2"></i> Renove, encerre e veja o histórico com o total gasto</li>
+                            </ul>
                         </div>
                     </article>
 
-                    <!-- PROJETO 4: AI, BD & CLOUD DASHBOARD APP -->
-                    <article class="project-card" data-category="ai">
+                    <!-- PROJETO 4: NEXUSCLOUD -->
+                    <article class="project-card" data-category="ai" data-app="nexus">
                         <div class="phone-mockup">
                             <div class="phone-notch"></div>
-                            <div class="phone-statusbar">
-                                <span>11:20</span>
-                                <div class="status-icons">
-                                    <i class="bi bi-reception-4"></i>
-                                    <i class="bi bi-wifi"></i>
-                                    <i class="bi bi-battery-full"></i>
-                                </div>
-                            </div>
-
+                            <div class="phone-statusbar"><span data-clock>11:20</span><div class="status-icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></div></div>
                             <div class="app-screens">
-                                <!-- Tela 1: Cloud & DB Metrics -->
                                 <div class="app-screen active" data-screen="1">
                                     <div class="app-top-bar">
-                                        <div>
-                                            <small>Cluster São Paulo</small>
-                                            <strong>NexusCloud & DB</strong>
-                                        </div>
+                                        <div><small>Cluster São Paulo</small><strong>NexusCloud &amp; DB</strong></div>
                                         <i class="bi bi-cpu"></i>
                                     </div>
-                                    <div class="metrics-grid">
-                                        <div class="metric-box">
-                                            <small>Uptime BD</small>
-                                            <strong>99.99%</strong>
-                                        </div>
-                                        <div class="metric-box">
-                                            <small>Queries/s</small>
-                                            <strong>1.420</strong>
-                                        </div>
-                                    </div>
-                                    <div class="tx-list">
-                                        <div class="tx-item">
-                                            <i class="bi bi-database-check"></i>
-                                            <div><strong>Backup PostgreSQL</strong><small>Snapshot criptografado</small></div>
-                                            <span class="positive">OK</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-shield-check"></i>
-                                            <div><strong>WAF & Firewall</strong><small>Zero intrusões detectadas</small></div>
-                                            <span class="positive">ATIVO</span>
-                                        </div>
-                                    </div>
+                                    <div class="nx-metrics"><div><small>Queries/s</small><b data-nx-qps>0</b></div><div><small>Latência p95</small><b data-nx-lat>0 ms</b></div><div><small>CPU</small><b data-nx-cpu>0%</b></div></div>
+                                    <canvas class="nx-chart" data-nx-chart width="512" height="176"></canvas>
+                                    <div class="nx-nodes" data-nx-nodes></div>
+                                    <button class="app-btn ghost sm" type="button" data-nx-spike><i class="bi bi-lightning"></i> Simular pico de acesso</button>
                                 </div>
-
-                                <!-- Tela 2: Assistente IA SQL -->
                                 <div class="app-screen" data-screen="2">
-                                    <div class="app-top-bar">
-                                        <strong>Copiloto DBA & IA</strong>
-                                        <span class="tag-pill">Online</span>
+                                    <div class="app-top-bar"><strong>Copiloto DBA</strong><span class="tag-pill" data-nx-dbstate>SQLite WASM</span></div>
+                                    <div class="nx-chat" data-nx-chat>
+                                        <div class="chat-bubble user">A consulta de pedidos por cliente está lenta. Dá para melhorar?</div>
+                                        <div class="chat-bubble ai">Vou criar um banco de verdade aqui no navegador, medir a consulta, analisar o plano e testar um índice.</div>
                                     </div>
-                                    <div class="ai-chat-box">
-                                        <div class="chat-bubble user">Otimizar consulta SQL do relatório mensal de clientes.</div>
-                                        <div class="chat-bubble ai">Índice composto criado na tabela! Tempo de query reduzido de 840ms para 18ms ⚡</div>
-                                    </div>
-                                    <div class="fake-app-btn"><i class="bi bi-stars"></i> Executar Query</div>
+                                    <div class="nx-bars" data-nx-bars hidden><div><small>sem índice</small><span><b data-nx-b1></b></span><em data-nx-t1>—</em></div><div class="idx"><small>com índice</small><span><b data-nx-b2></b></span><em data-nx-t2>—</em></div></div>
+                                    <button class="app-btn" type="button" data-nx-run><i class="bi bi-stars"></i> Rodar benchmark real</button>
                                 </div>
-
-                                <!-- Tela 3: Sprints & Tasks -->
                                 <div class="app-screen" data-screen="3">
-                                    <div class="app-top-bar">
-                                        <strong>Roadmap & Sprints</strong>
-                                        <i class="bi bi-kanban"></i>
-                                    </div>
-                                    <div class="tx-list">
-                                        <div class="tx-item">
-                                            <i class="bi bi-check2-square"></i>
-                                            <div><strong>Modelagem de Dados</strong><small>Banco SQL • Concluído</small></div>
-                                            <span class="positive">100%</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-check2-square"></i>
-                                            <div><strong>Design System Mobile</strong><small>Front-end • Concluído</small></div>
-                                            <span class="positive">100%</span>
-                                        </div>
-                                        <div class="tx-item">
-                                            <i class="bi bi-arrow-repeat"></i>
-                                            <div><strong>Auditoria Pentest</strong><small>Segurança • Em progresso</small></div>
-                                            <span>90%</span>
-                                        </div>
-                                    </div>
+                                    <div class="app-top-bar"><strong>Roadmap & Sprints</strong><i class="bi bi-kanban"></i></div>
+                                    <div class="app-label">Progresso da sprint <b data-nx-pct>0%</b></div>
+                                    <div class="nx-progress"><b data-nx-bar style="width:0"></b></div>
+                                    <div style="display:flex;flex-direction:column;gap:6px" data-nx-tasks></div>
+                                    <div class="df-coupon"><input class="app-input" data-nx-new placeholder="Nova tarefa" maxlength="40" autocomplete="off"><button class="app-btn sm" type="button" data-nx-add style="width:auto;padding:8px 12px">+</button></div>
                                 </div>
                             </div>
-
                             <div class="phone-tabbar">
                                 <button class="screen-btn active" data-target="1"><i class="bi bi-database-gear"></i><span>Cluster BD</span></button>
                                 <button class="screen-btn" data-target="2"><i class="bi bi-robot"></i><span>IA SQL</span></button>
                                 <button class="screen-btn" data-target="3"><i class="bi bi-list-check"></i><span>Tasks</span></button>
                             </div>
                         </div>
-
                         <div class="project-info">
-                            <div class="project-tags">
-                                <span>Cloud & SecOps</span>
-                                <span>SQL / NoSQL</span>
-                                <span>Full-Stack</span>
-                            </div>
+                            <span class="live-badge"><i></i> funcionando</span>
+                            <div class="project-tags"><span>Cloud & SecOps</span><span>SQLite WASM</span><span>Full-Stack</span></div>
                             <h3>NexusCloud — Painel de Banco de Dados & IA</h3>
-                            <p>Aplicação voltada para monitoramento de clusters de banco de dados, otimização de queries com IA e segurança de infraestrutura em nuvem.</p>
+                            <p>Métricas do cluster em tempo real com autoescala e um benchmark de verdade: 200 mil linhas, plano de execução e índice.</p>
+                            <ul class="how">
+                                <li><i class="bi bi-check2"></i> A aba IA SQL cria o banco no seu navegador e mede de verdade</li>
+                                <li><i class="bi bi-check2"></i> Tarefas da sprint ficam salvas no seu navegador</li>
+                            </ul>
                         </div>
                     </article>
 
