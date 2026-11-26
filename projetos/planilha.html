@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcJS — Motor de planilha escrito do zero | CL DEV · Caio Lopes</title>
+    <meta name="description" content="Planilha que roda no navegador com parser de fórmulas próprio, grafo de dependências, recálculo incremental, detecção de ciclos, desfazer/refazer e CSV.">
+    <meta property="og:title" content="CalcJS — Motor de planilha | CL DEV">
+    <meta property="og:image" content="../img/share.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/lab.css">
+    <link rel="icon" type="image/x-icon" href="../images/Logo_1.ico">
+    <style>
+        .cj-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border-glass); align-items: center; }
+        .cj-toolbar .sep { width: 1px; height: 22px; background: var(--border-glass); margin: 0 4px; }
+        .cj-toolbar .lab-btn { padding: 7px 10px; font-size: 12.5px; }
+        .cj-toolbar .lab-btn.is-on { border-color: var(--primary); color: var(--primary); }
+        .cj-toolbar label.lab-btn input { display: none; }
+        .cj-fxbar { display: grid; grid-template-columns: 96px 30px 1fr auto; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--border-glass); }
+        #cj-name { font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 8px 10px; text-align: center; }
+        .cj-fxicon { color: var(--primary); font-style: italic; font-weight: 700; text-align: center; font-family: Georgia, serif; }
+        .cj-fxwrap { position: relative; }
+        #cj-fx { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; color: transparent; caret-color: #fff; background: rgba(255,255,255,.04); position: relative; z-index: 1; }
+        #cj-fx::selection { background: rgba(255,165,0,.35); color: transparent; }
+        #cj-fx-mirror, .cj-fxwrap.plain #cj-fx { }
+        #cj-fx-mirror { position: absolute; inset: 0; padding: 11px 13px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; white-space: pre; overflow: hidden; pointer-events: none; z-index: 2; color: #e7e7ee; border: 1px solid transparent; }
+        .cj-fxwrap.plain #cj-fx { color: #fff; }
+        .cj-fx-state { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cj-fx-state.ok { color: var(--cyber-green); } .cj-fx-state.bad { color: #ff6b6b; }
+        .tk-num { color: #f0abfc; } .tk-str { color: #a3e635; } .tk-bool { color: #fbbf24; } .tk-id { color: #7dd3fc; font-weight: 600; } .tk-op { color: #ff9f43; } .tk-ref { color: #38bdf8; } .bad { color: #ff6b6b; }
+
+        .cj-body { display: grid; grid-template-columns: 1fr 320px; min-height: 560px; }
+        .cj-scroll { position: relative; overflow: auto; height: 560px; background: #0b0b0e; }
+        .cj-inner { position: relative; width: max-content; }
+        #cj-grid { border-collapse: separate; border-spacing: 0; font-size: 13px; outline: none; user-select: none; }
+        #cj-grid th, #cj-grid td { height: 28px; border-right: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+        #cj-grid thead th { position: sticky; top: 0; z-index: 4; background: #141419; color: var(--text-muted); font-weight: 600; font-size: 11.5px; min-width: 104px; font-family: 'JetBrains Mono', monospace; }
+        #cj-grid tbody th { position: sticky; left: 0; z-index: 3; background: #141419; color: var(--text-muted); font-weight: 500; font-size: 11px; width: 46px; min-width: 46px; font-family: 'JetBrains Mono', monospace; }
+        #cj-grid .cj-corner { left: 0; z-index: 5; min-width: 46px; }
+        #cj-grid thead th[data-col="0"] { min-width: 190px; }
+        #cj-grid th.is-hl { color: var(--primary); background: #1c1a15; }
+        #cj-grid td { padding: 0 8px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e7e7ee; position: relative; cursor: cell; }
+        #cj-grid td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+        #cj-grid td.is-bool { text-align: center; color: #fbbf24; }
+        #cj-grid td.is-err { color: #ff6b6b; font-weight: 600; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+        #cj-grid td.is-formula { color: #fff; }
+        #cj-grid td.is-bold { font-weight: 700; }
+        #cj-grid td.is-sel { background: rgba(255,165,0,.09); }
+        #cj-grid td.is-cur { box-shadow: inset 0 0 0 2px var(--primary); background: rgba(255,165,0,.06); }
+        #cj-grid td.is-prec { box-shadow: inset 0 0 0 1.5px var(--rc); }
+        #cj-grid td.is-dep { background-image: linear-gradient(rgba(0,255,136,.07), rgba(0,255,136,.07)); }
+        #cj-grid td.is-clip { outline: 1.5px dashed var(--cyber-green); outline-offset: -3px; }
+        #cj-grid td.flash { animation: cjFlash 1s ease var(--fd, 0s) both; }
+        @keyframes cjFlash { 0% { background-color: rgba(255,165,0,.55); color: #111; } 100% { background-color: transparent; } }
+        #cj-arrows { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2; overflow: visible; }
+        #cj-editor { position: absolute; z-index: 6; background: #0f0f13; color: #fff; border: 2px solid var(--primary); outline: none; padding: 0 7px; font-family: 'JetBrains Mono', monospace; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+        .is-editing td { cursor: crosshair; }
+
+        .cj-side { border-left: 1px solid var(--border-glass); padding: 14px; display: flex; flex-direction: column; gap: 12px; background: rgba(0,0,0,.18); min-width: 0; }
+        .cj-side .lab-tabs { padding: 4px; }
+        .cj-side .lab-tab { padding: 8px 6px; font-size: 12.5px; }
+        .cj-pane-scroll { max-height: 470px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+        .cj-pane-scroll .lab-label { margin-top: 6px; }
+        .cj-ins-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .cj-ins-head b { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--primary); }
+        .cj-type { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; border: 1px solid var(--border-glass); padding: 3px 8px; border-radius: 999px; }
+        .cj-ins-val { font-size: 22px; font-weight: 700; word-break: break-word; }
+        .cj-why { font-size: 12.5px; color: #ff9b9b; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.25); padding: 8px 10px; border-radius: 10px; }
+        .cj-ast { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px; overflow: auto; }
+        .cj-node > span { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.04); margin: 2px 0; }
+        .cj-node small { color: var(--text-muted); }
+        .cj-kids { margin-left: 12px; padding-left: 10px; border-left: 1px dashed rgba(255,165,0,.3); }
+        .cj-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .cj-chips button { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: rgba(255,255,255,.05); color: #e7e7ee; border: 1px solid var(--border-glass); border-radius: 7px; padding: 3px 8px; cursor: pointer; }
+        .cj-chips button:hover { border-color: var(--primary); color: var(--primary); }
+        .cj-chips em { font-size: 12px; color: var(--text-muted); }
+        #cj-chart { width: 100%; height: 300px; display: block; background: rgba(0,0,0,.25); border-radius: 12px; border: 1px solid var(--border-glass); }
+
+        .cj-status { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 9px 14px; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .cj-status b { color: #fff; font-weight: 600; }
+        #cj-cycle { color: #ff6b6b; }
+        .cj-order { padding: 8px 14px; border-top: 1px solid var(--border-glass); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .cj-order > b { color: var(--text-muted); font-weight: 400; margin-right: 6px; text-transform: uppercase; letter-spacing: 1px; font-size: 10.5px; }
+        #cj-order span { color: var(--primary-light); background: rgba(255,165,0,.07); border-radius: 5px; padding: 1px 6px; animation: labIn .4s ease both; animation-delay: calc(var(--i) * 30ms); }
+        #cj-order i { font-size: 9px; opacity: .5; }
+        @media (max-width: 1020px) {
+            .cj-body { grid-template-columns: 1fr; }
+            .cj-side { border-left: 0; border-top: 1px solid var(--border-glass); }
+            .cj-fxbar { grid-template-columns: 76px 1fr; }
+            .cj-fxicon, .cj-fx-state { display: none; }
+            .cj-scroll { height: 440px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <header id="header">
+        <div class="interface">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                    <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                </a>
+            </div>
+            <nav class="menu-desktop">
+                <ul>
+                    <li><a href="../index.html">Início</a></li>
+                    <li><a href="#app">Planilha</a></li>
+                    <li><a href="#como">Como funciona</a></li>
+                    <li><a href="../index.html#laboratorio">Laboratório</a></li>
+                </ul>
+            </nav>
+            <div class="btn-contato">
+                <a href="../index.html#formulario"><button><i class="bi bi-send-fill"></i> Contato</button></a>
+            </div>
+            <div class="btn-abrir-menu" id="btn-menu"><i class="bi bi-list"></i></div>
+            <div class="menu-mobile" id="menu-mobile">
+                <div class="btn-fechar" id="btn-fechar"><i class="bi bi-x-lg"></i></div>
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">Início</a></li>
+                        <li><a href="#app">Planilha</a></li>
+                        <li><a href="#como">Como funciona</a></li>
+                        <li><a href="../index.html#laboratorio">Laboratório</a></li>
+                        <li><a href="../index.html#formulario">Contato</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="overlay-menu" id="overlay-menu"></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="lab-hero">
+            <div class="interface">
+                <a class="lab-back" href="../index.html#laboratorio"><i class="bi bi-arrow-left"></i> Voltar ao laboratório</a>
+                <div class="badge-tech"><span class="pulse-dot"></span> Projeto 02 · Compiladores e estruturas de dados</div>
+                <h1>CALC<span>JS.</span></h1>
+                <p class="lead">Uma planilha escrita do zero, sem biblioteca: o texto da fórmula vira tokens, depois uma árvore sintática, e cada célula sabe de quem depende. Quando você muda um valor, só as fórmulas afetadas são recalculadas, na ordem certa, e você vê a propagação acontecer. Ciclos são detectados na hora.</p>
+                <div class="lab-chips">
+                    <span>Parser Pratt</span><span>AST</span><span>Grafo de dependências</span><span>Tarjan (SCC)</span><span>Desfazer/refazer</span><span>CSV</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="app">
+            <div class="interface">
+                <div class="lab-app" data-reveal>
+                    <div class="lab-app__bar">
+                        <div class="terminal-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                        <span class="lab-app__title"><b>calcjs</b> — orçamento.csv</span>
+                        <span class="lab-app__status"><i class="dot"></i>salvo no navegador</span>
+                    </div>
+                    <div class="cj-toolbar" role="toolbar" aria-label="Ferramentas da planilha">
+                        <button class="lab-btn" id="cj-undo" type="button" title="Desfazer (Ctrl+Z)"><i class="bi bi-arrow-counterclockwise"></i></button>
+                        <button class="lab-btn" id="cj-redo" type="button" title="Refazer (Ctrl+Y)"><i class="bi bi-arrow-clockwise"></i></button>
+                        <span class="sep"></span>
+                        <button class="lab-btn" id="cj-brl" type="button" title="Moeda">R$</button>
+                        <button class="lab-btn" id="cj-pct" type="button" title="Porcentagem">%</button>
+                        <button class="lab-btn" id="cj-num" type="button" title="Duas casas">0,00</button>
+                        <button class="lab-btn" id="cj-gen" type="button" title="Formato geral">Geral</button>
+                        <button class="lab-btn" id="cj-bold" type="button" title="Negrito (Ctrl+B)"><i class="bi bi-type-bold"></i></button>
+                        <span class="sep"></span>
+                        <button class="lab-btn" id="cj-copy" type="button" title="Copiar (Ctrl+C)"><i class="bi bi-copy"></i></button>
+                        <button class="lab-btn" id="cj-paste" type="button" title="Colar (Ctrl+V)"><i class="bi bi-clipboard"></i></button>
+                        <button class="lab-btn" id="cj-arrows-toggle" type="button" title="Mostrar setas de dependência"><i class="bi bi-diagram-2"></i> Setas</button>
+                        <span class="sep"></span>
+                        <button class="lab-btn" id="cj-demo" type="button"><i class="bi bi-receipt"></i> Exemplo</button>
+                        <button class="lab-btn" id="cj-cycle-demo" type="button"><i class="bi bi-arrow-repeat"></i> Criar ciclo</button>
+                        <label class="lab-btn" title="Importar CSV"><i class="bi bi-upload"></i> CSV<input type="file" id="cj-import" accept=".csv,text/csv"></label>
+                        <button class="lab-btn" id="cj-export" type="button" title="Exportar CSV"><i class="bi bi-download"></i></button>
+                        <button class="lab-btn" id="cj-clear" type="button" title="Limpar tudo"><i class="bi bi-trash3"></i></button>
+                    </div>
+                    <div class="cj-fxbar">
+                        <input class="lab-input" id="cj-name" aria-label="Célula selecionada" spellcheck="false">
+                        <span class="cj-fxicon">fx</span>
+                        <div class="cj-fxwrap"><input class="lab-input" id="cj-fx" aria-label="Fórmula" spellcheck="false" autocomplete="off"><div id="cj-fx-mirror" aria-hidden="true"></div></div>
+                        <span class="cj-fx-state" id="cj-fx-state"></span>
+                    </div>
+                    <div class="cj-body">
+                        <div class="cj-scroll" id="cj-scroll">
+                            <div class="cj-inner">
+                                <table id="cj-grid" tabindex="0" aria-label="Planilha"></table>
+                                <svg id="cj-arrows" aria-hidden="true"></svg>
+                                <input id="cj-editor" hidden spellcheck="false" autocomplete="off" aria-label="Editar célula">
+                            </div>
+                        </div>
+                        <aside class="cj-side" id="cj-side">
+                            <div class="lab-tabs" role="tablist">
+                                <button class="lab-tab is-on" data-tab="ins" type="button"><i class="bi bi-search"></i> Inspetor</button>
+                                <button class="lab-tab" data-tab="chart" type="button"><i class="bi bi-bar-chart"></i> Gráfico</button>
+                                <button class="lab-tab" data-tab="fn" type="button"><i class="bi bi-braces"></i> Funções</button>
+                            </div>
+                            <div class="lab-pane is-on" data-pane="ins"><div class="cj-pane-scroll" id="cj-inspect"></div></div>
+                            <div class="lab-pane" data-pane="chart">
+                                <div class="cj-pane-scroll">
+                                    <span class="lab-label">Gráfico ao vivo de <b id="cj-chart-ref">A4:D9</b></span>
+                                    <canvas id="cj-chart"></canvas>
+                                    <button class="lab-btn lab-btn--sm" id="cj-chart-use" type="button"><i class="bi bi-bounding-box"></i> Usar a seleção atual</button>
+                                    <p class="lab-hint">Mude as horas ou o valor da hora na planilha e veja as barras se ajustarem.</p>
+                                </div>
+                            </div>
+                            <div class="lab-pane" data-pane="fn"><div class="cj-pane-scroll"><div id="cj-fns"></div><p class="lab-hint">Separe argumentos com <kbd>;</kbd>. A vírgula entre dígitos é decimal, como no Excel em português.</p></div></div>
+                        </aside>
+                    </div>
+                    <div class="cj-order"><b>ordem do último recálculo</b><span id="cj-order"></span></div>
+                    <div class="cj-status">
+                        <span id="cj-recalc"></span>
+                        <span id="cj-cycle" hidden></span>
+                        <span id="cj-stats"></span>
+                    </div>
+                </div>
+                <p class="lab-hint" style="margin-top:14px"><kbd>Enter</kbd> edita · <kbd>Tab</kbd> próxima coluna · <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> copia ajustando as referências · <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz · durante uma fórmula, clique ou arraste nas células para inserir a referência.</p>
+            </div>
+        </section>
+
+        <section class="lab-section" id="como">
+            <div class="interface">
+                <div class="section-header" data-reveal>
+                    <span class="subtitulo">COMO FUNCIONA</span>
+                    <h2 class="titulo">DO TEXTO <span>AO RESULTADO.</span></h2>
+                    <p class="section-desc">O mesmo caminho que um compilador percorre, em escala pequena: ler, entender a estrutura, resolver a ordem e executar.</p>
+                </div>
+                <div class="lab-how">
+                    <article data-reveal style="--d:.05s">
+                        <span class="n">01 · tokens e árvore</span>
+                        <h3>Parser Pratt</h3>
+                        <p>O tokenizador separa números, textos, referências, intervalos e operadores. O parser monta a árvore respeitando precedência: <code>-2^2</code> dá 4 e <code>2^3^2</code> dá 64, como no Excel.</p>
+                    </article>
+                    <article data-reveal style="--d:.15s">
+                        <span class="n">02 · grafo</span>
+                        <h3>Recálculo incremental</h3>
+                        <p>Cada fórmula registra as células que lê. Ao editar, o motor percorre só os dependentes e ordena com o algoritmo de Tarjan. Um encadeamento de 1.500 células recalcula em poucos milissegundos.</p>
+                    </article>
+                    <article data-reveal style="--d:.25s">
+                        <span class="n">03 · erros de verdade</span>
+                        <h3>Ciclos e erros</h3>
+                        <p>Componentes fortemente conexos com mais de uma célula viram <code>#CICLO!</code>. Divisão por zero, nome desconhecido, tipo errado e referência fora da planilha têm erros próprios que se propagam.</p>
+                    </article>
+                </div>
+                <div class="lab-code" data-reveal>
+                    <div class="lab-code__head"><span>js/calc/engine.js · ordem de avaliação</span><span>Tarjan · O(V + E)</span></div>
+<pre><span class="k">function</span> <span class="f">strong</span>(v) {
+  idx[v] = low[v] = index++; stack.<span class="f">push</span>(v); onStack[v] = <span class="n">1</span>;
+  <span class="k">for</span> (<span class="k">const</span> w <span class="k">in</span> dependents[v]) {
+    <span class="k">if</span> (idx[w] === <span class="k">undefined</span>) { <span class="f">strong</span>(w); low[v] = Math.<span class="f">min</span>(low[v], low[w]); }
+    <span class="k">else if</span> (onStack[w]) low[v] = Math.<span class="f">min</span>(low[v], idx[w]);
+  }
+  <span class="k">if</span> (low[v] === idx[v]) {            <span class="c">// v é raiz de um componente</span>
+    <span class="k">const</span> comp = []; <span class="k">let</span> x;
+    <span class="k">do</span> { x = stack.<span class="f">pop</span>(); <span class="k">delete</span> onStack[x]; comp.<span class="f">push</span>(x); } <span class="k">while</span> (x !== v);
+    sccs.<span class="f">push</span>(comp);                  <span class="c">// mais de 1 célula = #CICLO!</span>
+  }
+}</pre>
+                </div>
+                <div class="lab-next" data-reveal>
+                    <div><strong>Próximo projeto: CriptoLab</strong><p>Criptografia de verdade no navegador: AES-256, troca de chaves ECDH, JWT e hashes.</p></div>
+                    <a class="btn btn-primary-custom" href="cripto.html">Abrir o CriptoLab <i class="bi bi-arrow-right-circle-fill"></i></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="interface">
+            <div class="line-footer">
+                <div class="flex">
+                    <div class="logo-footer">
+                        <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                        <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                    </div>
+                    <div class="btn-social">
+                        <a href="https://www.instagram.com/caiolopez_dev/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><button><i class="bi bi-instagram"></i></button></a>
+                        <a href="https://www.linkedin.com/in/caiolopesdev" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><button><i class="bi bi-linkedin"></i></button></a>
+                        <a href="https://wa.me/5511966076031?text=Olá,%20vim%20pelo%20seu%20portfólio!" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><button><i class="bi bi-whatsapp"></i></button></a>
+                    </div>
+                </div>
+            </div>
+            <div class="line-footer borda">
+                <div class="flex">
+                    <p><i class="bi bi-envelope-fill"></i> <a href="mailto:caiogustavolopezs@gmail.com">caiogustavolopezs@gmail.com</a> &nbsp;|&nbsp; <i class="bi bi-whatsapp"></i> <a href="https://wa.me/5511966076031" target="_blank" rel="noopener noreferrer">(11) 96607-6031</a></p>
+                    <p class="copyright">© 2026 Caio Lopes (CL DEV). Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/lab.js"></script>
+    <script src="../js/calc/engine.js"></script>
+    <script src="../js/calc/ui.js"></script>
+</body>
+</html>

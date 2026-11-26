@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CriptoLab — Criptografia real no navegador | CL DEV · Caio Lopes</title>
+    <meta name="description" content="AES-256-GCM com PBKDF2, troca de chaves ECDH, efeito avalanche em hashes, JWT HS256 e análise de força de senha, tudo com a Web Crypto API.">
+    <meta property="og:title" content="CriptoLab — Criptografia no navegador | CL DEV">
+    <meta property="og:image" content="../img/share.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/lab.css">
+    <link rel="icon" type="image/x-icon" href="../images/Logo_1.ico">
+    <style>
+        .cl-tabs-wrap { padding: 14px 16px; border-bottom: 1px solid var(--border-glass); }
+        .cl-body { padding: 22px; }
+        .cl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .cl-card { background: rgba(255,255,255,.025); border: 1px solid var(--border-glass); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cl-card h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .cl-card h3 i { color: var(--primary); }
+        .cl-warn { margin: 16px; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,.4); color: #ff9b9b; }
+        .ok { color: var(--cyber-green); } .bad { color: #ff6b6b; }
+        .cl-info { font-size: 13px; color: var(--text-muted); line-height: 1.55; min-height: 40px; }
+        .cl-info b { color: #fff; }
+        .cl-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: s; }
+        .cl-steps li { counter-increment: s; font-size: 11.5px; color: var(--text-muted); border: 1px solid var(--border-glass); border-radius: 10px; padding: 8px; text-align: center; transition: all .3s; }
+        .cl-steps li::before { content: counter(s); display: block; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: #555; }
+        .cl-steps li.is-run { border-color: var(--primary); color: #fff; box-shadow: 0 0 18px var(--primary-glow); }
+        .cl-steps li.is-run::before { color: var(--primary); }
+        .cl-steps li.is-done { border-color: rgba(0,255,136,.4); color: #d6d6dc; }
+        .cl-steps li.is-done::before { content: '✓'; color: var(--cyber-green); }
+        .cl-hex { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; min-height: 40px; }
+        .cl-hex span { text-align: center; padding: 3px 0; border-radius: 4px; background: rgba(255,255,255,.04); color: #cfcfd8; animation: hexIn .4s ease both; animation-delay: calc(var(--i) * 8ms); }
+        .cl-hex span.tag { background: rgba(0,255,136,.1); color: var(--cyber-green); }
+        .cl-hex span.flip { background: #ef4444; color: #fff; }
+        .cl-hex em { grid-column: 1 / -1; font-size: 11px; color: var(--text-muted); }
+        @keyframes hexIn { from { opacity: 0; transform: scale(.6); } }
+        .cl-plain { font-size: 14px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--border-glass); min-height: 46px; word-break: break-word; }
+        .cl-plain.ok { border-color: rgba(0,255,136,.4); } .cl-plain.bad { border-color: rgba(239,68,68,.5); color: #ff9b9b; }
+        .cl-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--text-muted); }
+        .cl-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+        /* troca de chaves */
+        .kx { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 16px; align-items: stretch; }
+        .kx-person { position: relative; }
+        .kx-person .avatar { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: rgba(255,165,0,.12); color: var(--primary); border: 1px solid rgba(255,165,0,.35); }
+        #kx-bob .avatar { background: rgba(56,189,248,.12); color: #38bdf8; border-color: rgba(56,189,248,.35); }
+        .kx-head { display: flex; align-items: center; gap: 12px; }
+        .kx-head small { display: block; color: var(--text-muted); font-size: 12px; }
+        .kx-key { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9a9aa6; background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 10px; min-height: 48px; word-break: break-all; }
+        .kx-key span { color: var(--primary); }
+        .kx-fp { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #555; letter-spacing: 1px; transition: color .4s; }
+        .has-secret .kx-fp { color: var(--cyber-green); text-shadow: 0 0 12px rgba(0,255,136,.4); }
+        .kx-msgs { height: 150px; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: rgba(0,0,0,.25); border-radius: 12px; border: 1px solid var(--border-glass); }
+        .kx-msg { max-width: 85%; font-size: 13px; padding: 7px 11px; border-radius: 12px; animation: labIn .3s ease; word-break: break-word; }
+        .kx-msg.me { align-self: flex-end; background: var(--primary); color: #111; border-bottom-right-radius: 4px; }
+        .kx-msg.them { align-self: flex-start; background: rgba(255,255,255,.08); border-bottom-left-radius: 4px; }
+        .kx-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .kx-mid { display: flex; flex-direction: column; gap: 12px; }
+        .kx-lane { position: relative; height: 74px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.12); overflow: hidden; background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.025) 18px 19px); }
+        .kx-lane::after { content: 'canal público (internet)'; position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: #666; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+        .kx-packet { position: absolute; top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+        .kx-packet.pub { background: rgba(255,165,0,.15); border: 1px solid var(--primary); color: var(--primary-light); }
+        .kx-packet.ct { background: rgba(0,255,136,.1); border: 1px solid var(--cyber-green); color: var(--cyber-green); }
+        .kx-packet.ltr { left: 0; animation: flyR 1s cubic-bezier(.5,0,.5,1) forwards; }
+        .kx-packet.rtl { right: 0; top: 34px; animation: flyL 1s cubic-bezier(.5,0,.5,1) forwards; }
+        @keyframes flyR { from { left: -10%; } to { left: 100%; } }
+        @keyframes flyL { from { right: -10%; } to { right: 100%; } }
+        .kx-eve { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #c7a2ff; background: rgba(167,139,250,.06); border: 1px solid rgba(167,139,250,.25); border-radius: 12px; padding: 10px; height: 150px; overflow: auto; }
+        .kx-eve b { color: #c7a2ff; } .kx-eve .t { color: #7c6aa8; }
+        .kx-eve div { margin-bottom: 4px; word-break: break-all; }
+        .kx-match { font-size: 13px; text-align: center; padding: 10px; border-radius: 12px; border: 1px solid var(--border-glass); color: var(--text-muted); }
+        .kx-match.ok { border-color: rgba(0,255,136,.4); color: var(--cyber-green); }
+
+        /* hash */
+        .hs-out { font-family: 'JetBrains Mono', monospace; font-size: 12px; word-break: break-all; padding: 10px 12px; background: rgba(0,0,0,.3); border-radius: 10px; border: 1px solid var(--border-glass); color: var(--primary-light); }
+        .hs-out.b { color: #7dd3fc; }
+        .hs-bits { display: grid; grid-template-columns: repeat(var(--cols, 32), 1fr); gap: 2px; }
+        .hs-bits i { aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,.06); transition: background .25s; }
+        .hs-bits i.d { background: var(--primary); box-shadow: 0 0 6px var(--primary-glow); }
+        .hs-meter { height: 6px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
+        .hs-meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--cyber-green)); transition: width .3s; }
+        .hs-drop { border: 2px dashed rgba(255,165,0,.35); border-radius: 16px; padding: 26px; text-align: center; color: var(--text-muted); font-size: 14px; transition: all .2s; cursor: pointer; display: block; }
+        .hs-drop i { font-size: 30px; color: var(--primary); display: block; margin-bottom: 6px; }
+        .hs-drop.is-over { background: rgba(255,165,0,.08); border-color: var(--primary); transform: scale(1.01); }
+        .hs-drop input { display: none; }
+        #hs-file { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; }
+        #hs-file b { color: #fff; }
+        #hs-file dl { display: grid; grid-template-columns: 70px 1fr; gap: 6px 10px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+        #hs-file dt { color: var(--primary); } #hs-file dd { word-break: break-all; color: #cfcfd8; }
+
+        /* jwt */
+        .jw-view { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; word-break: break-all; line-height: 1.6; padding: 12px; background: rgba(0,0,0,.3); border-radius: 12px; border: 1px solid var(--border-glass); min-height: 80px; }
+        .j-h { color: #fb7185; } .j-p { color: #c084fc; } .j-s { color: #38bdf8; }
+        #jw-decoded { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #cfcfd8; background: rgba(0,0,0,.3); border-radius: 12px; padding: 12px; border: 1px solid var(--border-glass); white-space: pre-wrap; }
+        .jw-state { font-size: 13.5px; min-height: 22px; }
+
+        /* senhas */
+        .pw-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        #pw-in { font-family: 'JetBrains Mono', monospace; font-size: 16px; padding: 14px; }
+        .pw-meter { height: 10px; border-radius: 10px; background: rgba(255,255,255,.07); overflow: hidden; }
+        #pw-bar { height: 100%; width: 0; border-radius: 10px; transition: width .35s, background .35s; background: #ef4444; }
+        #pw-bar[data-s="1"] { background: #f97316; } #pw-bar[data-s="2"] { background: #facc15; } #pw-bar[data-s="3"] { background: #84cc16; } #pw-bar[data-s="4"] { background: var(--cyber-green); }
+        .pw-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+        #pw-score { font-size: 22px; font-weight: 800; }
+        #pw-score[data-s="0"] { color: #ef4444; } #pw-score[data-s="1"] { color: #f97316; } #pw-score[data-s="2"] { color: #facc15; } #pw-score[data-s="3"] { color: #84cc16; } #pw-score[data-s="4"] { color: var(--cyber-green); }
+        #pw-bits { font-size: 12.5px; color: var(--text-muted); } #pw-bits b { color: #fff; }
+        .pw-parts { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; }
+        .pw-part { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-glass); background: rgba(255,255,255,.03); animation: labIn .25s ease; }
+        .pw-part b { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+        .pw-part small { font-size: 10.5px; color: var(--text-muted); }
+        .pw-part.k-dict { border-color: rgba(239,68,68,.5); } .pw-part.k-date { border-color: rgba(249,115,22,.5); } .pw-part.k-seq, .pw-part.k-keyboard, .pw-part.k-repeat { border-color: rgba(250,204,21,.5); } .pw-part.k-brute { border-color: rgba(0,255,136,.35); }
+        .pw-times { list-style: none; display: grid; gap: 6px; }
+        .pw-times li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.03); }
+        .pw-times span { color: var(--text-muted); } .pw-times b { text-align: right; }
+        .pw-tips { font-size: 13px; color: #d6d6dc; padding-left: 18px; display: grid; gap: 4px; }
+        .pw-opts { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #d6d6dc; }
+        .pw-opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .pw-opts input { accent-color: var(--primary); }
+        .pw-try { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pw-try button { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid var(--border-glass); color: #cfcfd8; cursor: pointer; }
+        .pw-try button:hover { border-color: var(--primary); color: var(--primary); }
+        @media (max-width: 1020px) { .cl-cols, .kx { grid-template-columns: 1fr; } .cl-steps { grid-template-columns: repeat(2, 1fr); } .cl-hex { grid-template-columns: repeat(8, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <header id="header">
+        <div class="interface">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                    <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                </a>
+            </div>
+            <nav class="menu-desktop">
+                <ul>
+                    <li><a href="../index.html">Início</a></li>
+                    <li><a href="#app">Laboratório cripto</a></li>
+                    <li><a href="#como">Como funciona</a></li>
+                    <li><a href="../index.html#laboratorio">Outros projetos</a></li>
+                </ul>
+            </nav>
+            <div class="btn-contato">
+                <a href="../index.html#formulario"><button><i class="bi bi-send-fill"></i> Contato</button></a>
+            </div>
+            <div class="btn-abrir-menu" id="btn-menu"><i class="bi bi-list"></i></div>
+            <div class="menu-mobile" id="menu-mobile">
+                <div class="btn-fechar" id="btn-fechar"><i class="bi bi-x-lg"></i></div>
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">Início</a></li>
+                        <li><a href="#app">Laboratório cripto</a></li>
+                        <li><a href="#como">Como funciona</a></li>
+                        <li><a href="../index.html#laboratorio">Outros projetos</a></li>
+                        <li><a href="../index.html#formulario">Contato</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="overlay-menu" id="overlay-menu"></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="lab-hero">
+            <div class="interface">
+                <a class="lab-back" href="../index.html#laboratorio"><i class="bi bi-arrow-left"></i> Voltar ao laboratório</a>
+                <div class="badge-tech"><span class="pulse-dot"></span> Projeto 03 · Segurança da informação</div>
+                <h1>CRIPTO<span>LAB.</span></h1>
+                <p class="lead">Criptografia de verdade, rodando no seu navegador com a Web Crypto API. Cifre uma mensagem com AES-256, veja Alice e Bob combinarem uma chave secreta sem nunca enviá-la, observe o efeito avalanche de um hash, assine um JWT e descubra por que "Fl4meng0@2019" não é uma senha forte. Nada sai do seu computador.</p>
+                <div class="lab-chips">
+                    <span>Web Crypto API</span><span>AES-256-GCM</span><span>PBKDF2</span><span>ECDH P-256</span><span>HKDF</span><span>SHA-2</span><span>HMAC / JWT</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="app">
+            <div class="interface">
+                <div class="lab-app" id="cl-app" data-reveal>
+                    <div class="lab-app__bar">
+                        <div class="terminal-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                        <span class="lab-app__title"><b>criptolab</b> — window.crypto.subtle</span>
+                        <span class="lab-app__status"><i class="dot"></i>100% local</span>
+                    </div>
+                    <div class="cl-tabs-wrap">
+                        <div class="lab-tabs" role="tablist">
+                            <button class="lab-tab is-on" data-tab="vault" type="button"><i class="bi bi-safe2"></i> Cofre AES</button>
+                            <button class="lab-tab" data-tab="kx" type="button"><i class="bi bi-arrow-left-right"></i> Troca de chaves</button>
+                            <button class="lab-tab" data-tab="hash" type="button"><i class="bi bi-hash"></i> Hash</button>
+                            <button class="lab-tab" data-tab="jwt" type="button"><i class="bi bi-patch-check"></i> JWT</button>
+                            <button class="lab-tab" data-tab="pw" type="button"><i class="bi bi-key"></i> Senhas</button>
+                        </div>
+                    </div>
+
+                    <!-- COFRE AES -->
+                    <div class="lab-pane cl-body is-on" data-pane="vault">
+                        <div class="cl-cols">
+                            <div class="cl-card">
+                                <h3><i class="bi bi-lock-fill"></i> Cifrar</h3>
+                                <div class="lab-field"><label for="cv-msg">Mensagem</label><textarea class="lab-textarea" id="cv-msg" rows="3">A reunião com o cliente foi remarcada para quinta às 15h. Senha do Wi-Fi da sala: não está aqui :)</textarea></div>
+                                <div class="lab-field"><label for="cv-pass">Senha</label><input class="lab-input" id="cv-pass" type="password" value="cafe-com-leite-2026" autocomplete="off"></div>
+                                <ol class="cl-steps" id="cv-steps"><li>Sal e IV aleatórios</li><li>PBKDF2 600 mil</li><li>AES-256-GCM</li><li>Pacote pronto</li></ol>
+                                <button class="lab-btn lab-btn--primary" id="cv-enc" type="button"><i class="bi bi-lock"></i> Cifrar mensagem</button>
+                                <p class="cl-info" id="cv-info">A senha nunca vira chave direto: ela passa por 600 mil rodadas de PBKDF2 com um sal aleatório, o que torna cada tentativa de adivinhação cara.</p>
+                            </div>
+                            <div class="cl-card">
+                                <h3><i class="bi bi-unlock-fill"></i> Pacote e decifração</h3>
+                                <div class="lab-field"><label for="cv-out">Pacote cifrado <b>CL1.sal.iv.cifra</b></label><textarea class="lab-textarea" id="cv-out" rows="3" spellcheck="false" placeholder="clique em Cifrar"></textarea></div>
+                                <div class="cl-hex" id="cv-grid" aria-label="Bytes cifrados"></div>
+                                <div class="cl-legend"><span><i style="background:rgba(255,255,255,.15)"></i>texto cifrado</span><span><i style="background:rgba(0,255,136,.5)"></i>etiqueta GCM</span><span><i style="background:#ef4444"></i>bit adulterado</span></div>
+                                <div class="lab-field"><label for="cv-pass2">Senha para decifrar <b>vazia = a mesma</b></label><input class="lab-input" id="cv-pass2" type="password" placeholder="teste uma senha errada" autocomplete="off"></div>
+                                <div class="lab-btn-row">
+                                    <button class="lab-btn lab-btn--green" id="cv-dec" type="button"><i class="bi bi-unlock"></i> Decifrar</button>
+                                    <button class="lab-btn" id="cv-tamper" type="button"><i class="bi bi-bug"></i> Adulterar 1 bit</button>
+                                </div>
+                                <div class="cl-plain" id="cv-plain">O texto decifrado aparece aqui.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TROCA DE CHAVES -->
+                    <div class="lab-pane cl-body" data-pane="kx">
+                        <div class="kx">
+                            <div class="cl-card kx-person" id="kx-alice">
+                                <div class="kx-head"><div class="avatar">A</div><div><b>Alice</b><small>par de chaves P-256</small></div></div>
+                                <span class="lab-label">Chave pública</span>
+                                <div class="kx-key" id="kx-alice-pub">ainda não gerada</div>
+                                <span class="lab-label">Impressão do segredo</span>
+                                <div class="kx-fp" id="kx-alice-fp">•••• •••• •••• ••••</div>
+                                <div class="kx-msgs" id="kx-a-msgs"></div>
+                                <div class="kx-row"><input class="lab-input" id="kx-a-in" placeholder="Mensagem para o Bob" autocomplete="off"><button class="lab-btn lab-btn--primary kx-send" id="kx-a-send" type="button" disabled aria-label="Enviar"><i class="bi bi-send-fill"></i></button></div>
+                            </div>
+                            <div class="kx-mid">
+                                <button class="lab-btn lab-btn--primary" id="kx-start" type="button"><i class="bi bi-shuffle"></i> Gerar chaves e combinar segredo</button>
+                                <div class="kx-lane" id="kx-lane"></div>
+                                <div class="kx-match" id="kx-match">Cada lado gera um par de chaves e envia só a pública.</div>
+                                <span class="lab-label">Eve, espionando o canal</span>
+                                <div class="kx-eve" id="kx-eve"><div>Esperando tráfego…</div></div>
+                            </div>
+                            <div class="cl-card kx-person" id="kx-bob">
+                                <div class="kx-head"><div class="avatar">B</div><div><b>Bob</b><small>par de chaves P-256</small></div></div>
+                                <span class="lab-label">Chave pública</span>
+                                <div class="kx-key" id="kx-bob-pub">ainda não gerada</div>
+                                <span class="lab-label">Impressão do segredo</span>
+                                <div class="kx-fp" id="kx-bob-fp">•••• •••• •••• ••••</div>
+                                <div class="kx-msgs" id="kx-b-msgs"></div>
+                                <div class="kx-row"><input class="lab-input" id="kx-b-in" placeholder="Mensagem para a Alice" autocomplete="off"><button class="lab-btn lab-btn--primary kx-send" id="kx-b-send" type="button" disabled aria-label="Enviar"><i class="bi bi-send-fill"></i></button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HASH -->
+                    <div class="lab-pane cl-body" data-pane="hash">
+                        <div class="cl-cols">
+                            <div class="cl-card">
+                                <h3><i class="bi bi-shuffle"></i> Efeito avalanche</h3>
+                                <div class="lab-field"><label for="hs-in">Texto</label><input class="lab-input" id="hs-in" value="Caio Lopes · CL DEV" autocomplete="off"></div>
+                                <div class="lab-field"><label for="hs-algo">Algoritmo</label>
+                                    <select class="lab-select" id="hs-algo"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option><option>SHA-1</option></select>
+                                </div>
+                                <span class="lab-label">Hash do texto</span>
+                                <div class="hs-out" id="hs-out"></div>
+                                <span class="lab-label">Hash com 1 bit do último caractere invertido <b id="hs-flip"></b></span>
+                                <div class="hs-out b" id="hs-out2"></div>
+                            </div>
+                            <div class="cl-card">
+                                <h3><i class="bi bi-grid-3x3"></i> Bits que mudaram</h3>
+                                <div class="hs-bits" id="hs-bits"></div>
+                                <div class="hs-meter"><b id="hs-meter"></b></div>
+                                <p class="cl-info" id="hs-diff"></p>
+                                <p class="lab-hint">Uma boa função de hash muda cerca de metade dos bits com qualquer alteração mínima. É isso que impede adivinhar a entrada olhando a saída.</p>
+                            </div>
+                        </div>
+                        <div class="cl-card" style="margin-top:22px">
+                            <h3><i class="bi bi-file-earmark-check"></i> Conferir a integridade de um arquivo</h3>
+                            <label class="hs-drop" id="hs-drop"><i class="bi bi-cloud-arrow-up"></i>Arraste um arquivo aqui ou clique para escolher. Ele é lido só no navegador.<input type="file" id="hs-pick"></label>
+                            <div id="hs-file"></div>
+                        </div>
+                    </div>
+
+                    <!-- JWT -->
+                    <div class="lab-pane cl-body" data-pane="jwt">
+                        <div class="cl-cols">
+                            <div class="cl-card">
+                                <h3><i class="bi bi-pencil-square"></i> Montar e assinar</h3>
+                                <div class="lab-field"><label for="jw-head">Cabeçalho</label><textarea class="lab-textarea" id="jw-head" rows="3" spellcheck="false">{
+  "alg": "HS256",
+  "typ": "JWT"
+}</textarea></div>
+                                <div class="lab-field"><label for="jw-pay">Conteúdo (payload)</label><textarea class="lab-textarea" id="jw-pay" rows="6" spellcheck="false">{
+  "sub": "caio",
+  "nome": "Caio Lopes",
+  "role": "dev",
+  "iat": 1795000000,
+  "exp": 1795003600
+}</textarea></div>
+                                <div class="lab-field"><label for="jw-secret">Segredo HMAC</label><input class="lab-input mono" id="jw-secret" value="troque-este-segredo-em-producao" autocomplete="off"></div>
+                                <div class="lab-btn-row">
+                                    <button class="lab-btn" id="jw-exp" type="button"><i class="bi bi-clock"></i> Validade de 1 hora</button>
+                                    <button class="lab-btn" id="jw-forge" type="button"><i class="bi bi-incognito"></i> Tentar virar admin</button>
+                                </div>
+                            </div>
+                            <div class="cl-card">
+                                <h3><i class="bi bi-shield-check"></i> Token e verificação</h3>
+                                <div class="lab-field"><label for="jw-token">Token (cole um para verificar)</label><textarea class="lab-textarea" id="jw-token" rows="4" spellcheck="false"></textarea></div>
+                                <div class="jw-view" id="jw-view"></div>
+                                <div class="jw-state" id="jw-state"></div>
+                                <span class="lab-label">Conteúdo decodificado</span>
+                                <pre id="jw-decoded"></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SENHAS -->
+                    <div class="lab-pane cl-body" data-pane="pw">
+                        <div class="cl-cols">
+                            <div class="cl-card">
+                                <h3><i class="bi bi-speedometer2"></i> Quão forte é?</h3>
+                                <div class="pw-row"><input class="lab-input" id="pw-in" type="text" value="Fl4meng0@2019" autocomplete="off" spellcheck="false" aria-label="Senha para analisar"><button class="lab-btn" id="pw-show" type="button" aria-label="Mostrar ou esconder"><i class="bi bi-eye-slash"></i></button></div>
+                                <div class="pw-try"><span class="lab-hint">Teste:</span><button type="button" data-try="123456">123456</button><button type="button" data-try="P@ssw0rd">P@ssw0rd</button><button type="button" data-try="gabriel15081998">gabriel15081998</button><button type="button" data-try="qwerty!@#">qwerty!@#</button><button type="button" data-try="m9#Tq2$vLx7!pR">m9#Tq2$vLx7!pR</button></div>
+                                <div class="pw-head"><span id="pw-score">—</span><span id="pw-bits"></span></div>
+                                <div class="pw-meter"><div id="pw-bar"></div></div>
+                                <span class="lab-label">Como um atacante enxerga</span>
+                                <div class="pw-parts" id="pw-parts"></div>
+                                <ul class="pw-tips" id="pw-tips"></ul>
+                            </div>
+                            <div class="cl-card">
+                                <h3><i class="bi bi-hourglass-split"></i> Tempo para quebrar</h3>
+                                <ul class="pw-times" id="pw-times"></ul>
+                                <span class="lab-label">Gerador seguro</span>
+                                <div class="lab-field"><label for="pw-len">Tamanho <b id="pw-len-out">18</b></label><input class="lab-range" id="pw-len" type="range" min="8" max="48" value="18"></div>
+                                <div class="pw-opts">
+                                    <label><input type="checkbox" id="pw-l" checked> minúsculas</label>
+                                    <label><input type="checkbox" id="pw-u" checked> maiúsculas</label>
+                                    <label><input type="checkbox" id="pw-d" checked> números</label>
+                                    <label><input type="checkbox" id="pw-s" checked> símbolos</label>
+                                </div>
+                                <div class="lab-btn-row">
+                                    <button class="lab-btn lab-btn--primary" id="pw-gen" type="button"><i class="bi bi-magic"></i> Gerar senha</button>
+                                    <button class="lab-btn" id="pw-phrase" type="button"><i class="bi bi-chat-quote"></i> Gerar frase</button>
+                                </div>
+                                <p class="lab-hint" id="pw-gen-info">As senhas geradas nunca saem desta página.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="como">
+            <div class="interface">
+                <div class="section-header" data-reveal>
+                    <span class="subtitulo">COMO FUNCIONA</span>
+                    <h2 class="titulo">SEGURANÇA <span>SEM MÁGICA.</span></h2>
+                    <p class="section-desc">Nenhum algoritmo foi inventado aqui: segurança boa usa primitivas testadas. O trabalho está em combiná-las do jeito certo.</p>
+                </div>
+                <div class="lab-how">
+                    <article data-reveal style="--d:.05s">
+                        <span class="n">01 · confidencialidade e integridade</span>
+                        <h3>AES-GCM autenticado</h3>
+                        <p>O GCM cifra e gera uma etiqueta de 128 bits. Se um único bit do pacote mudar, a decifração é recusada inteira. O IV de 96 bits é sorteado a cada mensagem e nunca reutilizado com a mesma chave.</p>
+                    </article>
+                    <article data-reveal style="--d:.15s">
+                        <span class="n">02 · acordo de chaves</span>
+                        <h3>ECDH + HKDF</h3>
+                        <p>Cada lado combina a própria chave privada com a pública do outro e chega ao mesmo ponto na curva P-256. O HKDF transforma esse segredo numa chave AES. Quem só vê as chaves públicas não consegue fazer a conta.</p>
+                    </article>
+                    <article data-reveal style="--d:.25s">
+                        <span class="n">03 · autenticação</span>
+                        <h3>JWT com cuidado</h3>
+                        <p>O token só é aceito com <code>alg</code> HS256 e assinatura HMAC conferida em tempo constante pela própria API. Trocar o conteúdo sem o segredo invalida a assinatura, e <code>exp</code> é verificado.</p>
+                    </article>
+                </div>
+                <div class="lab-code" data-reveal>
+                    <div class="lab-code__head"><span>js/cripto/ui.js · chave a partir da senha</span><span>OWASP 2023</span></div>
+<pre><span class="k">async function</span> <span class="f">deriveKey</span>(senha, sal) {
+  <span class="k">const</span> base = <span class="k">await</span> subtle.<span class="f">importKey</span>(<span class="s">'raw'</span>, enc.<span class="f">encode</span>(senha), <span class="s">'PBKDF2'</span>, <span class="k">false</span>, [<span class="s">'deriveKey'</span>]);
+  <span class="k">return</span> subtle.<span class="f">deriveKey</span>(
+    { name: <span class="s">'PBKDF2'</span>, salt: sal, iterations: <span class="n">600000</span>, hash: <span class="s">'SHA-256'</span> },
+    base, { name: <span class="s">'AES-GCM'</span>, length: <span class="n">256</span> },
+    <span class="k">false</span>,                       <span class="c">// a chave não pode ser exportada</span>
+    [<span class="s">'encrypt'</span>, <span class="s">'decrypt'</span>]);
+}</pre>
+                </div>
+                <div class="lab-next" data-reveal>
+                    <div><strong>Mais um: DevFood DB</strong><p>Um banco de dados completo que você monta migração por migração e consulta com SQL.</p></div>
+                    <a class="btn btn-primary-custom" href="devfood-banco.html">Abrir o DevFood DB <i class="bi bi-arrow-right-circle-fill"></i></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="interface">
+            <div class="line-footer">
+                <div class="flex">
+                    <div class="logo-footer">
+                        <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                        <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                    </div>
+                    <div class="btn-social">
+                        <a href="https://www.instagram.com/caiolopez_dev/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><button><i class="bi bi-instagram"></i></button></a>
+                        <a href="https://www.linkedin.com/in/caiolopesdev" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><button><i class="bi bi-linkedin"></i></button></a>
+                        <a href="https://wa.me/5511966076031?text=Olá,%20vim%20pelo%20seu%20portfólio!" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><button><i class="bi bi-whatsapp"></i></button></a>
+                    </div>
+                </div>
+            </div>
+            <div class="line-footer borda">
+                <div class="flex">
+                    <p><i class="bi bi-envelope-fill"></i> <a href="mailto:caiogustavolopezs@gmail.com">caiogustavolopezs@gmail.com</a> &nbsp;|&nbsp; <i class="bi bi-whatsapp"></i> <a href="https://wa.me/5511966076031" target="_blank" rel="noopener noreferrer">(11) 96607-6031</a></p>
+                    <p class="copyright">© 2026 Caio Lopes (CL DEV). Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/lab.js"></script>
+    <script src="../js/cripto/senha.js"></script>
+    <script src="../js/cripto/ui.js"></script>
+</body>
+</html>

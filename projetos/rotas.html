@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RotaLab — Otimizador de rotas de entrega | CL DEV · Caio Lopes</title>
+    <meta name="description" content="Otimizador de rotas com várias viagens e capacidade por veículo (CVRP): Clarke & Wright, 2-opt, realocação e troca entre rotas, animados no navegador.">
+    <meta property="og:title" content="RotaLab — Otimizador de rotas | CL DEV">
+    <meta property="og:image" content="../img/share.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/lab.css">
+    <link rel="icon" type="image/x-icon" href="../images/Logo_1.ico">
+    <style>
+        .rl-wrap { position: relative; }
+        #rl-map { display: block; width: 100%; touch-action: none; }
+        .rl-overlay { position: absolute; left: 16px; top: 14px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+        .rl-phase { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #d6d6dc; background: rgba(10,11,14,.82); border: 1px solid var(--border-glass); padding: 7px 12px; border-radius: 10px; backdrop-filter: blur(6px); }
+        .rl-phase b { color: var(--primary); }
+        .rl-tip { position: absolute; pointer-events: none; background: rgba(14,14,18,.95); border: 1px solid rgba(255,165,0,.4); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; z-index: 3; white-space: nowrap; }
+        .rl-tip small { color: var(--text-muted); }
+        .rl-under { display: grid; grid-template-columns: 1fr 300px; gap: 0; border-top: 1px solid var(--border-glass); }
+        .rl-routes { padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; max-height: 260px; overflow: auto; align-content: start; }
+        .rl-route { background: rgba(255,255,255,.03); border: 1px solid var(--border-glass); border-left: 3px solid var(--c); border-radius: 12px; padding: 10px 12px; animation: labIn .3s ease; }
+        .rl-route__head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+        .rl-route__head i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+        .rl-route__head span { margin-left: auto; font-size: 11px; color: var(--text-muted); font-weight: 400; font-family: 'JetBrains Mono', monospace; }
+        .rl-bar { height: 5px; background: rgba(255,255,255,.07); border-radius: 5px; margin: 8px 0 4px; overflow: hidden; }
+        .rl-bar b { display: block; height: 100%; background: var(--c); border-radius: 5px; transition: width .4s ease; }
+        .rl-route small { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .rl-chart-box { border-left: 1px solid var(--border-glass); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+        #rl-chart { width: 100%; height: 120px; display: block; background: rgba(0,0,0,.25); border-radius: 12px; border: 1px solid var(--border-glass); }
+        .rl-seed { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        @media (max-width: 1020px) { .rl-under { grid-template-columns: 1fr; } .rl-chart-box { border-left: 0; border-top: 1px solid var(--border-glass); } #app .lab-main { order: -1; } }
+    </style>
+</head>
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <header id="header">
+        <div class="interface">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                    <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                </a>
+            </div>
+            <nav class="menu-desktop">
+                <ul>
+                    <li><a href="../index.html">Início</a></li>
+                    <li><a href="#app">Otimizador</a></li>
+                    <li><a href="#como">Como funciona</a></li>
+                    <li><a href="../index.html#laboratorio">Laboratório</a></li>
+                </ul>
+            </nav>
+            <div class="btn-contato">
+                <a href="../index.html#formulario"><button><i class="bi bi-send-fill"></i> Contato</button></a>
+            </div>
+            <div class="btn-abrir-menu" id="btn-menu"><i class="bi bi-list"></i></div>
+            <div class="menu-mobile" id="menu-mobile">
+                <div class="btn-fechar" id="btn-fechar"><i class="bi bi-x-lg"></i></div>
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">Início</a></li>
+                        <li><a href="#app">Otimizador</a></li>
+                        <li><a href="#como">Como funciona</a></li>
+                        <li><a href="../index.html#laboratorio">Laboratório</a></li>
+                        <li><a href="../index.html#formulario">Contato</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="overlay-menu" id="overlay-menu"></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="lab-hero">
+            <div class="interface">
+                <a class="lab-back" href="../index.html#laboratorio"><i class="bi bi-arrow-left"></i> Voltar ao laboratório</a>
+                <div class="badge-tech"><span class="pulse-dot"></span> Projeto 01 · Algoritmos de otimização · dados fictícios</div>
+                <h1>ROTA<span>LAB.</span></h1>
+                <p class="lead">Um otimizador de rotas de entrega com vários caminhões e limite de carga por veículo. Ele parte de uma solução simples, junta paradas pela economia de quilômetros e vai melhorando as rotas passo a passo. Você vê cada melhoria acontecer no mapa e pode mexer no cenário: clique para criar paradas, clique numa parada para removê-la e arraste o CD.</p>
+                <div class="lab-chips">
+                    <span>JavaScript puro</span><span>Canvas 2D</span><span>CVRP</span><span>Clarke &amp; Wright</span><span>2-opt</span><span>Busca local</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="app">
+            <div class="interface">
+                <div class="lab-app" data-reveal>
+                    <div class="lab-app__bar">
+                        <div class="terminal-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                        <span class="lab-app__title"><b>rotalab</b> — roteirização com capacidade</span>
+                        <span class="lab-app__status"><i class="dot"></i><span id="rl-status">pronto</span></span>
+                    </div>
+                    <div class="lab-grid">
+                        <aside class="lab-side">
+                            <div class="lab-field">
+                                <label for="rl-n">Clientes <b id="rl-n-out">60</b></label>
+                                <input class="lab-range" id="rl-n" type="range" min="8" max="150" value="60">
+                            </div>
+                            <div class="lab-field">
+                                <label for="rl-cap">Capacidade por caminhão <b id="rl-cap-out">1.500 kg</b></label>
+                                <input class="lab-range" id="rl-cap" type="range" min="500" max="4000" step="100" value="1500">
+                            </div>
+                            <div class="lab-field">
+                                <label for="rl-seed">Semente do cenário</label>
+                                <div class="rl-seed">
+                                    <input class="lab-input mono" id="rl-seed" type="number" value="2026" min="1">
+                                    <button class="lab-btn" id="rl-dice" type="button" aria-label="Sortear cenário"><i class="bi bi-dice-5"></i></button>
+                                </div>
+                            </div>
+                            <div class="lab-btn-row">
+                                <button class="lab-btn" id="rl-new" type="button"><i class="bi bi-arrow-repeat"></i> Novo cenário</button>
+                                <button class="lab-btn" id="rl-base" type="button"><i class="bi bi-signpost-split"></i> Referência</button>
+                            </div>
+                            <button class="lab-btn lab-btn--primary" id="rl-opt" type="button"><i class="bi bi-lightning-charge-fill"></i> Otimizar rotas</button>
+                            <div class="lab-btn-row">
+                                <button class="lab-btn lab-btn--sm" id="rl-skip" type="button"><i class="bi bi-skip-end-fill"></i> Pular animação</button>
+                                <button class="lab-btn lab-btn--sm lab-btn--green" id="rl-sim" type="button"><i class="bi bi-truck"></i> Simular entregas</button>
+                            </div>
+                            <div class="lab-field">
+                                <label for="rl-speed">Velocidade <b id="rl-speed-out">5x</b></label>
+                                <input class="lab-range" id="rl-speed" type="range" min="1" max="10" value="5">
+                            </div>
+                            <div class="lab-kpis">
+                                <div class="lab-kpi"><small>Distância</small><b id="rl-k-dist" class="hl">—</b></div>
+                                <div class="lab-kpi"><small>Veículos</small><b id="rl-k-veh">—</b></div>
+                                <div class="lab-kpi"><small>Ocupação</small><b id="rl-k-occ">—</b></div>
+                                <div class="lab-kpi"><small>vs. referência</small><b id="rl-k-gain">—</b></div>
+                                <div class="lab-kpi"><small>Custo (R$ 3,80/km)</small><b id="rl-k-cost">—</b></div>
+                                <div class="lab-kpi"><small>Cálculo</small><b id="rl-k-ms">—</b></div>
+                            </div>
+                        </aside>
+                        <div class="lab-main">
+                            <div class="rl-wrap">
+                                <canvas id="rl-map" aria-label="Mapa das rotas de entrega"></canvas>
+                                <div class="rl-overlay"><span class="rl-phase" id="rl-phase"><b>Carregando</b></span></div>
+                                <div class="rl-tip" id="rl-tip" hidden></div>
+                            </div>
+                            <div class="rl-under">
+                                <div class="rl-routes" id="rl-routes"></div>
+                                <div class="rl-chart-box">
+                                    <span class="lab-label">Distância total por passo <b>— referência</b></span>
+                                    <canvas id="rl-chart"></canvas>
+                                    <div class="lab-log" id="rl-log" aria-live="polite"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="como">
+            <div class="interface">
+                <div class="section-header" data-reveal>
+                    <span class="subtitulo">COMO FUNCIONA</span>
+                    <h2 class="titulo">TRÊS ETAPAS, <span>UM MAPA.</span></h2>
+                    <p class="section-desc">Encontrar a melhor rota exata é inviável com muitas paradas. Então o motor combina heurísticas clássicas e roda duas partidas diferentes, ficando com a melhor.</p>
+                </div>
+                <div class="lab-how">
+                    <article data-reveal style="--d:.05s">
+                        <span class="n">01 · construção</span>
+                        <h3>Clarke &amp; Wright</h3>
+                        <p>Começa com um caminhão por cliente. Para cada par calcula a economia <code>d(CD,i) + d(CD,j) − d(i,j)</code> e junta as rotas pelas pontas, da maior economia para a menor, sem passar da capacidade.</p>
+                    </article>
+                    <article data-reveal style="--d:.15s">
+                        <span class="n">02 · dentro da rota</span>
+                        <h3>2-opt</h3>
+                        <p>Procura dois trechos que se cruzam e inverte o pedaço entre eles. Repete até não haver mais cruzamento que encurte a rota. É o momento em que as linhas "se desembaraçam" no mapa.</p>
+                    </article>
+                    <article data-reveal style="--d:.25s">
+                        <span class="n">03 · entre rotas</span>
+                        <h3>Realocação e troca</h3>
+                        <p>Testa mover uma parada para outra rota, ou trocar paradas entre duas rotas, sempre respeitando o limite de carga. Às vezes isso esvazia um caminhão e a frota diminui.</p>
+                    </article>
+                </div>
+                <div class="lab-code" data-reveal>
+                    <div class="lab-code__head"><span>js/rotalab/engine.js · trecho do Clarke &amp; Wright</span><span>O(n² log n)</span></div>
+<pre><span class="k">for</span> (<span class="k">var</span> i = <span class="n">1</span>; i &lt; n; i++) <span class="k">for</span> (<span class="k">var</span> j = i + <span class="n">1</span>; j &lt; n; j++)
+  sav.<span class="f">push</span>([<span class="f">D</span>(<span class="n">0</span>, i) + <span class="f">D</span>(<span class="n">0</span>, j) - <span class="f">D</span>(i, j), i, j]);   <span class="c">// economia de juntar i e j</span>
+sav.<span class="f">sort</span>((a, b) =&gt; b[<span class="n">0</span>] - a[<span class="n">0</span>]);
+
+<span class="k">for</span> (<span class="k">const</span> [s, a, b] <span class="k">of</span> sav) {
+  <span class="k">if</span> (s &lt;= <span class="n">0</span>) <span class="k">break</span>;
+  <span class="k">const</span> ra = of[a], rb = of[b];
+  <span class="k">if</span> (ra === rb || loads[ra] + loads[rb] &gt; cap) <span class="k">continue</span>;  <span class="c">// mesma rota ou não cabe</span>
+  <span class="c">// só junta se a e b estiverem nas pontas das suas rotas</span>
+  ...
+}</pre>
+                </div>
+                <div class="lab-next" data-reveal>
+                    <div><strong>Próximo projeto: CalcJS</strong><p>Um motor de planilha com fórmulas, grafo de dependências e detecção de ciclos.</p></div>
+                    <a class="btn btn-primary-custom" href="planilha.html">Abrir o CalcJS <i class="bi bi-arrow-right-circle-fill"></i></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="interface">
+            <div class="line-footer">
+                <div class="flex">
+                    <div class="logo-footer">
+                        <img src="../images/Logo_1.png" alt="Logo CL" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                        <span class="logo-fallback" style="display:none;">CL<span>.DEV</span></span>
+                    </div>
+                    <div class="btn-social">
+                        <a href="https://www.instagram.com/caiolopez_dev/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><button><i class="bi bi-instagram"></i></button></a>
+                        <a href="https://www.linkedin.com/in/caiolopesdev" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><button><i class="bi bi-linkedin"></i></button></a>
+                        <a href="https://wa.me/5511966076031?text=Olá,%20vim%20pelo%20seu%20portfólio!" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><button><i class="bi bi-whatsapp"></i></button></a>
+                    </div>
+                </div>
+            </div>
+            <div class="line-footer borda">
+                <div class="flex">
+                    <p><i class="bi bi-envelope-fill"></i> <a href="mailto:caiogustavolopezs@gmail.com">caiogustavolopezs@gmail.com</a> &nbsp;|&nbsp; <i class="bi bi-whatsapp"></i> <a href="https://wa.me/5511966076031" target="_blank" rel="noopener noreferrer">(11) 96607-6031</a></p>
+                    <p class="copyright">© 2026 Caio Lopes (CL DEV). Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/lab.js"></script>
+    <script src="../js/rotalab/engine.js"></script>
+    <script src="../js/rotalab/ui.js"></script>
+</body>
+</html>
